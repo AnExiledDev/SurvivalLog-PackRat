@@ -130,7 +130,7 @@ internal static class LiveApply
             if (size.x != change.Was.W || size.y != change.Was.H) continue;
 
             item._ItemSize_k__BackingField = new Vector2Int(change.Now.W, change.Now.H);
-            Touched.Add(item._OwnerId_k__BackingField);
+            Touched.Add(item.OwnerId);
             count++;
         }
 
@@ -202,7 +202,7 @@ internal static class LiveApply
 
             if (delta == 0) continue;
 
-            var owner = item._OwnerId_k__BackingField;
+            var owner = item.OwnerId;
 
             items.UpdateOwnerBagWeight(owner, delta, item._ItemConfigId_k__BackingField, item._ItemCount_k__BackingField);
             Touched.Add(owner);

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.11
+
+- Fixed: on Survival Log 1.1.22650, changing an item size or weight did not change the items you already had.
+- Made for Survival Log 1.1.22650.
+
 ## 0.5.10
 
 - Small speed up: the mod reads the time in a cheaper way.

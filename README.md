@@ -30,7 +30,7 @@ Pack Rat writes nothing into your save and does not edit game files. The new siz
 
 ## Requirements
 
-- Survival Log 1.1.21671. It's built for this version, and a game update can break it until the mod is updated.
+- Survival Log 1.1.22650. It's built for this version, and a game update can break it until the mod is updated.
 - The [BepInEx Pack for Survival Log](https://www.nexusmods.com/survivallog/mods/12), the BepInEx 6 (IL2CPP) build for the game.
 - [Exiled's Toolkit](https://github.com/AnExiledDev/SurvivalLog-ExiledToolkit) 0.25.0 or newer. Pack Rat does not load without it. It shows Pack Rat's messages and connects the Inventories and Items tabs to the mod.
 - Optional: [Mod Manager](https://www.nexusmods.com/survivallog/mods/73), for the Inventories and Items tabs and the Mods screen. Without it, change the settings in the config file.

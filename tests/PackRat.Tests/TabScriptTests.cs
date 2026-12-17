@@ -86,6 +86,34 @@ public class TabScriptTests
         Assert.Matches(@"^[^|]+\|[^|]+$", names);
     }
 
+    /// <summary>
+    /// "Stacks to" and the backpack math read the stack limit the game has now. data.js only has the table's own limit,
+    /// so with Stacking raising it the tab showed 1 for most items.
+    /// </summary>
+    [Fact]
+    public void An_item_stacks_to_the_limit_the_game_has_now()
+    {
+        var page = new Page();
+
+        page.Run("window.__slpackrat.data({ items: { 2003: [1, 1, 500, 40] } })");
+
+        Assert.Equal("40", page.Text("window.__slpackrat.stackOf(2003)"));
+    }
+
+    /// <summary>
+    /// The tab groups backpacks by name, and the game calls the Veteran's and the Kitten's backpacks "Backpack" too. With
+    /// the same name they showed up as extra sizes of the Wage Slave's backpack.
+    /// </summary>
+    [Fact]
+    public void Each_character_s_backpack_has_its_own_name()
+    {
+        var page = new Page();
+
+        var names = page.Text("[1, 12, 13, 1070].map(function (id) { return window.__slpackratData.bags.filter(function (b) { return b.id === id; })[0].name.en; }).join('|')");
+
+        Assert.Equal("Backpack|Veteran's Backpack|Veteran's Backpack|Kitten's Backpack", names);
+    }
+
     /// <summary>The page shows each inventory under the category the plugin named, and works out its grid the plugin's way.</summary>
     [Fact]
     public void The_page_uses_the_plugin_s_categories_and_its_order_of_sizes()

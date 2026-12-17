@@ -145,7 +145,7 @@ internal static class GameTables
         return result;
     }
 
-    /// <summary>The game's size and weight of every item: [w, h, grams].</summary>
+    /// <summary>The game's size, weight and stack limit of every item: [w, h, grams, stack].</summary>
     public static Dictionary<int, int[]> GameItems()
     {
         var result = new Dictionary<int, int[]>();
@@ -160,7 +160,7 @@ internal static class GameTables
             var id = row._ID_k__BackingField;
             var size = Read(row._Size_k__BackingField) is Size current ? ItemSizes.Game(id, current) : new Size(0, 0);
 
-            result[id] = new[] { size.W, size.H, ItemGrams.Game(id, row._weight_k__BackingField) };
+            result[id] = new[] { size.W, size.H, ItemGrams.Game(id, row._weight_k__BackingField), row._StackLimit_k__BackingField };
         }
 
         return result;

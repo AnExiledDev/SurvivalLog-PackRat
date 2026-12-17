@@ -35,6 +35,10 @@ FIXED_ICONS = {4: "Vehicle/UI_Item_Icon_Vehicle_M_600100101.png"}
 VEHICLES = {3, 4, 1022, 1023, 115003}
 KITTEN_BACKPACK = 1070
 
+# The Veteran's backpack (12, and 13 to 15 as it grows) and the Kitten's share the game's name "Backpack" with the
+# Wage Slave's, and the tab groups backpacks by name. They take their owner's name (Config_Player 1004 and 1005).
+OWNERS = {12: 1004, 13: 1004, 14: 1004, 15: 1004, KITTEN_BACKPACK: 1005}
+
 HEADER = ("// Names, icons, categories and groups of the game's inventories and items (game build {build}). "
           "Made by tools/gen_data.py. Items: [id, en, zh, w, h, grams, category, subcategory, icon, stack].")
 
@@ -71,7 +75,7 @@ def bag(row, used_by, text):
     return {
         "id": row["ID"],
         "grp": group(row["ID"]),
-        "name": name(text, row["Name"], row.get("Name_Local")),
+        "name": owned(text, row["ID"]) or name(text, row["Name"], row.get("Name_Local")),
         "w": size[0],
         "h": size[1],
         "burden": row.get("Burden", 0),
@@ -130,9 +134,25 @@ def name(text, key, chinese, english=None):
     return {"en": clean(en.get(key) or english or chinese or key), "zh": clean(zh.get(key) or chinese or key)}
 
 
+def owned(text, bag_id):
+    """"Veteran's Backpack" for a backpack in OWNERS, from the owner's name with the game's "Player - " in front dropped."""
+    if bag_id not in OWNERS:
+        return None
+
+    owner = name(text, "Player_Name_%d" % OWNERS[bag_id], "")
+    en = owner["en"].split(" - ")[-1]
+    zh = owner["zh"].split("-")[-1]
+
+    return {"en": en + "'s Backpack", "zh": zh + "背包"}
+
+
+# Curly quotes become the corner quotes the mod uses in Chinese, and straight ones elsewhere.
+QUOTES = str.maketrans({"\u201c": "\u300c", "\u201d": "\u300d", "\u2018": "'", "\u2019": "'"})
+
+
 def clean(words):
-    """Drops the zero width spaces some Chinese names carry, and spaces at either end."""
-    return "".join(ch for ch in words if unicodedata.category(ch) != "Cf").strip()
+    """Drops the zero width spaces some Chinese names carry, spaces at either end, and curly quotes."""
+    return "".join(ch for ch in words if unicodedata.category(ch) != "Cf").strip().translate(QUOTES)
 
 
 def icon(path):

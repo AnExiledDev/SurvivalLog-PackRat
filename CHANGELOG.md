@@ -4,6 +4,9 @@
 
 - Made for Survival Log 1.2.24330.
 - The Kitten's backpack now counts as a bag, so the Bags settings change it like every other backpack.
+- The Items and Inventories tabs list everything Survival Log 1.2 added, like the new bags, storage and pet bowls.
+- The Veteran's and the Kitten's backpacks show under their own names in the Inventories tab.
+- "Stacks to" in the Items tab shows the stack limit the game uses right now, so it matches when Stacking changes it.
 
 ## 0.5.11
 

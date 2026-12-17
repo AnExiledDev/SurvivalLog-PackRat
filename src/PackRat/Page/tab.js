@@ -167,6 +167,9 @@
         it.g = now[2];
       }
 
+      // The game's stack limit right now, so a mod that raises it (Stacking) shows here too.
+      if (Array.isArray(now) && now[3] > 0) it.stack = now[3];
+
       return it;
     }).filter(it => it.w > 0 && it.h > 0);
 
@@ -1152,7 +1155,7 @@
   }
 
   // gridOf, categoryOf, gridsFile, matchesSearch and bindStepper are read by the tests.
-  window.__slpackrat = { data, saved, setItemWeight, gridOf, matchesSearch, bindStepper, categoryOf: id => bagById.has(id) ? bagById.get(id).cat : '', sizeOf: id => { const s = sizeOf(itemById.get(id)); return s.w + 'x' + s.h; }, gridsFile: () => JSON.stringify(gridsToFile()) };
+  window.__slpackrat = { data, saved, setItemWeight, gridOf, matchesSearch, bindStepper, categoryOf: id => bagById.has(id) ? bagById.get(id).cat : '', sizeOf: id => { const s = sizeOf(itemById.get(id)); return s.w + 'x' + s.h; }, stackOf: id => (itemById.get(id) || {}).stack, gridsFile: () => JSON.stringify(gridsToFile()) };
 
   if (!Array.isArray(window.__modmanagerTabs)) window.__modmanagerTabs = [];
 

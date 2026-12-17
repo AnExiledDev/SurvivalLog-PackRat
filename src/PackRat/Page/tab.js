@@ -37,6 +37,7 @@
   const CATEGORY = {};
   CATEGORIES.forEach((c, i) => { c.order = i; CATEGORY[c.key] = c; });
   const VEHICLE_IDS = [3, 4, 1022, 1023, 115003];
+  const KITTEN_BACKPACK = 1070;
 
   const LOADS = {
     haul: { en: 'Scavenging run', zh: '一次普通搜刮', picks: [[1, 10], [9, 8], [2, 3], [3, 2], [6, 2], [19, 2], [13, 1], [14, 2]] },
@@ -176,7 +177,7 @@
 
   function categoryOf(id, w, h) {
     if (VEHICLE_IDS.indexOf(id) >= 0) return 'vehicles';
-    if (id < 1000) return 'bags';
+    if (id < 1000 || id === KITTEN_BACKPACK) return 'bags';
 
     return CATEGORIES.find(c => c.cells && w * h <= c.cells).key;
   }

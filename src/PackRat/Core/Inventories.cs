@@ -38,17 +38,21 @@ public static class Categories
         Category.Bags, Category.Vehicles, Category.SmallStorage, Category.MediumStorage, Category.LargeStorage, Category.ExtraLargeStorage,
     };
 
+    /// <summary>The bag the Kitten wears (Survival Log 1.2). Its row number is in the storage range.</summary>
+    public const int KittenBackpack = 1070;
+
     public static readonly Category[] Storage = { Category.SmallStorage, Category.MediumStorage, Category.LargeStorage, Category.ExtraLargeStorage };
 
     /// <summary>
     /// The game's bag table numbers player bags below 1000 and storage furniture from 1000 up. Rows 3 and 4 (the cart
     /// and the car) and the car trunk, SUV trunk and truck trailer rows are vehicles. Storage is sorted by the game's
-    /// own cell count, so a row a game update adds finds its group by itself.
+    /// own cell count, so a row a game update adds finds its group by itself. Row 1070, the Kitten's backpack, is
+    /// numbered like storage but is worn like the other backpacks, so it is a bag.
     /// </summary>
     public static Category Of(int id, Size game)
     {
         if (id is 3 or 4 or 1022 or 1023 or 115003) return Category.Vehicles;
-        if (id < 1000) return Category.Bags;
+        if (id < 1000 || id == KittenBackpack) return Category.Bags;
 
         var cells = game.W * game.H;
 

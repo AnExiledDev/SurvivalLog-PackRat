@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.12
+
+- Made for Survival Log 1.2.24330.
+- The Kitten's backpack now counts as a bag, so the Bags settings change it like every other backpack.
+
 ## 0.5.11
 
 - Fixed: on Survival Log 1.1.22650, changing an item size or weight did not change the items you already had.

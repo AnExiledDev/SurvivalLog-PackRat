@@ -23,6 +23,8 @@ public class InventoriesTests
     [Theory]
     [InlineData(1, 8, 7, Category.Bags)]
     [InlineData(11, 9, 11, Category.Bags)]
+    [InlineData(12, 8, 7, Category.Bags)] // the Veteran's backpack, new in 1.2
+    [InlineData(1070, 2, 3, Category.Bags)] // the Kitten's backpack, numbered like storage
     [InlineData(3, 12, 8, Category.Vehicles)]
     [InlineData(4, 14, 10, Category.Vehicles)]
     [InlineData(1022, 10, 8, Category.Vehicles)]

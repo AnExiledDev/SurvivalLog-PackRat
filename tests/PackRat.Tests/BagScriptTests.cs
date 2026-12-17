@@ -65,6 +65,22 @@ public class BagScriptTests
     }
 
     /// <summary>
+    /// In Survival Log 1.2 the bag side's tab row holds the bag, the trunk and every storage at home. A long row made
+    /// the bag panel wider than its slot, and the panel hung off the left of the window. The row has to take the
+    /// panel's width and scroll instead.
+    /// </summary>
+    [Fact]
+    public void The_bag_screen_tab_row_takes_the_panel_width_instead_of_widening_it()
+    {
+        var page = new Screen("/BackpackUI.html");
+
+        page.Run(BagScroll.Script(true));
+        page.Run("window.notifyPageReady('Backpack')");
+
+        Assert.Contains("[data-slpr-own] .bag-slot .a-tabs{width:0!important;min-width:100%!important}", page.Text("scrollStyles()[0].textContent"));
+    }
+
+    /// <summary>
     /// Turned off while a screen is open, Pack Rat's styles go and the game is asked to fit the screen again; turned
     /// back on, the same styles come back rather than a second copy.
     /// </summary>
@@ -188,10 +204,10 @@ public class BagScriptTests
         }
     }
 
-    /// <summary>Root, plus one inventory screen (the Cooking Station) with no grids in it yet, in a frame it can read.</summary>
+    /// <summary>Root, plus one inventory screen (the Cooking Station unless named) with no grids in it yet, in a frame it can read.</summary>
     private sealed class Screen : Page
     {
-        public Screen() : base("""
+        public Screen(string path = "/Cooking.html") : base("var screenPath = '" + path + "';" + """
             var styles = [];
             var events = [];
             // Pack Rat's scrolling styles; the stove has a style of its own for while scrolling is off.
@@ -200,7 +216,7 @@ public class BagScriptTests
               return { style: {}, hasAttribute: function () { return false; }, setAttribute: function () {}, removeAttribute: function () {} };
             };
             var frameDoc = {
-              location: { pathname: '/Cooking.html' },
+              location: { pathname: screenPath },
               body: element(),
               documentElement: element(),
               head: { appendChild: function (el) { styles.push(el); } },

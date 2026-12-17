@@ -121,8 +121,12 @@
     right.style.height = h > 0 ? h + 'px' : old;
   }
 
+  // In 1.2 the bag side's tab row (the bag, the trunk and every home storage) sits inside the panel, and a long row
+  // widened the panel past its slot and off the left of the screen. The row takes the panel's width instead and
+  // scrolls with the page's arrows, as it does at the tool table.
   const OWN_BAGS = '[data-slpr-own] .bag-slot{height:var(--slpr-h,auto)!important;max-width:var(--slpr-w,none)!important;margin-top:var(--slpr-mt,0px)!important}'
-    + '[data-slpr-own] .bag-slot.is-anchored>.bag-panel{top:0!important}';
+    + '[data-slpr-own] .bag-slot.is-anchored>.bag-panel{top:0!important}'
+    + '[data-slpr-own] .bag-slot .a-tabs{width:0!important;min-width:100%!important}';
   const OWN_SHOP = '[data-slpr-own] .left-slot{height:var(--slpr-h,auto)!important;max-width:var(--slpr-w,none)!important;margin-top:var(--slpr-mt,0px)!important}'
     + '[data-slpr-own] .left-column{top:0!important}'
     + '[data-slpr-own] .right-panel{margin-top:var(--slpr-mt,0px)!important}';

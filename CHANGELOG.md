@@ -7,6 +7,7 @@
 - The Items and Inventories tabs list everything Survival Log 1.2 added, like the new bags, storage and pet bowls.
 - The Veteran's and the Kitten's backpacks show under their own names in the Inventories tab.
 - "Stacks to" in the Items tab shows the stack limit the game uses right now, so it matches when Stacking changes it.
+- Fixed: on Survival Log 1.2, the backpack panel slid off the left side of the screen when you opened a storage at home. The row of storage tabs above it now fits the panel and scrolls with its arrows.
 
 ## 0.5.11
 

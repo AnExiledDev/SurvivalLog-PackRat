@@ -64,6 +64,28 @@ public class TabScriptTests
         Assert.Equal("药物", page.Text("window.__slpackratData.cats[2].zh"));
     }
 
+    /// <summary>
+    /// The Inventories tab lists only the inventories data.js has. The plugin and tab.js pick these out by id, so each
+    /// needs its row there or the tab never shows it. The Kitten's backpack came with game 1.2.
+    /// </summary>
+    [Theory]
+    [InlineData(3)]
+    [InlineData(4)]
+    [InlineData(1022)]
+    [InlineData(1023)]
+    [InlineData(115003)]
+    [InlineData(1070)]
+    public void Every_inventory_picked_out_by_id_has_a_name(int id)
+    {
+        var page = new Page();
+
+        var names = page.Text(
+            "(function (b) { return b ? b.name.en + '|' + b.name.zh : 'no row'; })" +
+            "(window.__slpackratData.bags.filter(function (b) { return b.id === " + id + "; })[0])");
+
+        Assert.Matches(@"^[^|]+\|[^|]+$", names);
+    }
+
     /// <summary>The page shows each inventory under the category the plugin named, and works out its grid the plugin's way.</summary>
     [Fact]
     public void The_page_uses_the_plugin_s_categories_and_its_order_of_sizes()

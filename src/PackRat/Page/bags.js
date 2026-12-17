@@ -166,6 +166,9 @@
     FuelGenerator: { root: '.generator-system', margin: 48, grids: '#backpackGrid' },
     GreenhouseBuild: { root: '#ghRoot', margin: 40, grids: '#cartGrid,#pickGrid', racks: { '#cartGrid': '#cartRack' } },
     Heater: { root: '.heater-system', margin: 48, grids: '#backpackGrid' },
+    // The animal pens, coops and fish ponds. The tallest feeding trough is 16 rows.
+    Husbandry: { root: '.generator-system', margin: 48, grids: '#backpackGrid,#foodGrid' },
+    HusbandryUpgrade: { root: '#win', margin: 40, grids: '#cartGrid,#pickGrid', racks: { '#cartGrid': '#cartRack' } },
     // The rack's rows grow one per kind of material it holds; they scroll like a grid rather than shrink the screen.
     MaterialRack: { root: '.rack-system', margin: 24, grids: '#bagGrid,#rackBody' },
     RatCage: { root: '.generator-system', margin: 48, grids: '#backpackGrid,#foodGrid' },

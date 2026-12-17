@@ -152,6 +152,30 @@ public class BagFitTests
         Assert.Equal(1, page.Number("zoom()"));
     }
 
+    /// <summary>
+    /// A fish pond with a tall bag and the 16-row feeding trough was taller than the window, and the game shrank the
+    /// whole screen. The bag and the trough scroll instead, so the pen stays full size.
+    /// </summary>
+    [Fact]
+    public void A_pen_with_a_tall_bag_and_trough_scrolls_them_instead_of_the_screen_shrinking()
+    {
+        var page = new Fit("page: 'Husbandry', root: '.generator-system', shrink: 48, w: 1920, h: 1080, parts: [{ grid: '#backpackGrid', w: 384, h: 1100 }, { grid: '#foodGrid', w: 384, h: 1100 }]");
+
+        Assert.True(page.Number("boxOf('#backpackGrid').clientHeight") < 1100);
+        Assert.True(page.Number("boxOf('#foodGrid').clientHeight") < 1100);
+        Assert.Equal(1, page.Number("zoom()"));
+    }
+
+    /// <summary>The pen upgrade screen shows the same bag, so a tall bag scrolls there too.</summary>
+    [Fact]
+    public void A_pen_upgrade_with_a_tall_bag_scrolls_it_instead_of_the_screen_shrinking()
+    {
+        var page = new Fit("page: 'HusbandryUpgrade', root: '#win', shrink: 40, w: 1920, h: 1080, parts: [{ grid: '#cartGrid', w: 384, h: 1100 }, { grid: '#pickGrid', w: 384, h: 340 }]");
+
+        Assert.True(page.Number("boxOf('#cartGrid').clientHeight") < 1100);
+        Assert.Equal(1, page.Number("zoom()"));
+    }
+
     /// <summary>The trash can's pile starts at the bottom of its pit, so the cut pit opens scrolled to the bottom.</summary>
     [Fact]
     public void The_trash_pit_opens_on_the_pile_at_the_bottom()

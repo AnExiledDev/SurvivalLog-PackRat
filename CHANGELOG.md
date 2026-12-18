@@ -2,7 +2,7 @@
 
 ## 0.5.13
 
-- Made for Survival Log 1.2.24330.
+- Made for Survival Log 1.2.24510.
 - Fixed: with a big bag, the animal pen, coop and fish pond screens shrank to fit the window. The bag and the feeding trough now scroll and the screen stays full size. The pen upgrade screen does the same.
 
 ## 0.5.12

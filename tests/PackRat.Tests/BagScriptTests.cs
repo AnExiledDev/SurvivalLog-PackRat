@@ -86,6 +86,25 @@ public class BagScriptTests
     }
 
     /// <summary>
+    /// A bag's panel stretched to fill its space put the bag's box in the middle, away from the buttons, and the space
+    /// is sized from the panel's own width when the screen is cut to fit, so it could never get narrower. The panel
+    /// keeps its own width at the right of the space.
+    /// </summary>
+    [Fact]
+    public void The_bags_panel_keeps_its_own_width_at_the_right_of_its_space()
+    {
+        var page = new Screen("/BackpackUI.html");
+
+        page.Run(BagScroll.Script(true));
+        page.Run("window.notifyPageReady('Backpack')");
+
+        var css = page.Text("scrollStyles()[0].textContent");
+        Assert.Matches(@"(^|\})\.bag-slot\.is-anchored>\.bag-panel\{[^}]*margin-left:auto", css);
+        Assert.DoesNotMatch(@"\.bag-panel[^{}]*\{[^}]*flex-grow:[1-9]", css);
+        Assert.DoesNotMatch(@"\.bag-panel[^{}]*\{[^}]*flex:[1-9]", css);
+    }
+
+    /// <summary>
     /// Turned off while a screen is open, Pack Rat's styles go and the game is asked to fit the screen again; turned
     /// back on, the same styles come back rather than a second copy.
     /// </summary>

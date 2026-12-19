@@ -125,11 +125,12 @@
   // the left of that space, where the game's fit-to-window never looks, so it can end up off the window. The game's
   // browser (Chromium 137) counts every storage tab in the panel's width, so with many storages the bag's side lands
   // far off screen. These rules stop the storage tabs counting, and lay the panel out inside the space instead of
-  // pinning it, so anything else wider than the space widens the space and gets fitted to the window. With storage
-  // tabs the panel fills its space, so the row shows as many tabs as fit. They hold with scrolling on or off.
+  // pinning it, so anything else wider than the space widens the space and gets fitted to the window. The panel keeps
+  // its own width at the right of the space, where the game draws it: grown to fill the space, its box would sit in
+  // the middle away from the buttons, and followBags, which sizes the space from the panel, could never narrow it.
+  // They hold with scrolling on or off.
   const BAG_SLOT = '.bag-slot.is-anchored{min-width:min-content}'
     + '.bag-slot.is-anchored>.bag-panel{position:relative;flex:0 1 auto;margin-left:auto;align-self:flex-start}'
-    + '.bag-slot.is-anchored>.bag-panel:has(.bag-tabs-scroll){flex-grow:1}'
     + '.bag-slot.is-anchored .bag-tabs-scroll{contain:inline-size}';
   const OWN_BAGS = '[data-slpr-own] .bag-slot{height:var(--slpr-h,auto)!important;max-width:var(--slpr-w,none)!important;margin-top:var(--slpr-mt,0px)!important}'
     + '[data-slpr-own] .bag-slot.is-anchored>.bag-panel{top:0!important}';

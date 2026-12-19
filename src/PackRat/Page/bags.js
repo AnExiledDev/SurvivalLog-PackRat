@@ -121,12 +121,18 @@
     right.style.height = h > 0 ? h + 'px' : old;
   }
 
-  // In 1.2 the bag side's tab row (the bag, the trunk and every home storage) sits inside the panel, and a long row
-  // widened the panel past its slot and off the left of the screen. The row takes the panel's width instead and
-  // scrolls with the page's arrows, as it does at the tool table.
+  // The bag screen pins the bag's panel to the right edge of a space sized for its widest grid. A wider panel grows off
+  // the left of that space, where the game's fit-to-window never looks, so it can end up off the window. The game's
+  // browser (Chromium 137) counts every storage tab in the panel's width, so with many storages the bag's side lands
+  // far off screen. These rules stop the storage tabs counting, and lay the panel out inside the space instead of
+  // pinning it, so anything else wider than the space widens the space and gets fitted to the window. With storage
+  // tabs the panel fills its space, so the row shows as many tabs as fit. They hold with scrolling on or off.
+  const BAG_SLOT = '.bag-slot.is-anchored{min-width:min-content}'
+    + '.bag-slot.is-anchored>.bag-panel{position:relative;flex:0 1 auto;margin-left:auto;align-self:flex-start}'
+    + '.bag-slot.is-anchored>.bag-panel:has(.bag-tabs-scroll){flex-grow:1}'
+    + '.bag-slot.is-anchored .bag-tabs-scroll{contain:inline-size}';
   const OWN_BAGS = '[data-slpr-own] .bag-slot{height:var(--slpr-h,auto)!important;max-width:var(--slpr-w,none)!important;margin-top:var(--slpr-mt,0px)!important}'
-    + '[data-slpr-own] .bag-slot.is-anchored>.bag-panel{top:0!important}'
-    + '[data-slpr-own] .bag-slot .a-tabs{width:0!important;min-width:100%!important}';
+    + '[data-slpr-own] .bag-slot.is-anchored>.bag-panel{top:0!important}';
   const OWN_SHOP = '[data-slpr-own] .left-slot{height:var(--slpr-h,auto)!important;max-width:var(--slpr-w,none)!important;margin-top:var(--slpr-mt,0px)!important}'
     + '[data-slpr-own] .left-column{top:0!important}'
     + '[data-slpr-own] .right-panel{margin-top:var(--slpr-mt,0px)!important}';
@@ -163,6 +169,8 @@
     DailyFert: { root: '.df-root', margin: 48, grids: '#bagGrid' },
     DroneHub: { root: '.hub-root', margin: 48, grids: '#bagGrid,#storeGrid', racks: { '#bagGrid': '#bagRack' } },
     DyePanel: { root: '.dye-system', margin: 48, grids: '#bagGrid,#vatGrid', noZoom: true },
+    // The feed grinder (1.2) is laid out like the brewing screen.
+    FeedMill: { root: '.feed-system', margin: 48, grids: '#bagGrid,#binGrid', noZoom: true },
     FuelGenerator: { root: '.generator-system', margin: 48, grids: '#backpackGrid' },
     GreenhouseBuild: { root: '#ghRoot', margin: 40, grids: '#cartGrid,#pickGrid', racks: { '#cartGrid': '#cartRack' } },
     Heater: { root: '.heater-system', margin: 48, grids: '#backpackGrid' },
@@ -187,7 +195,7 @@
     BackpackUI: {
       root: '.backpack-container', margin: 24, boxes: '.grid-wrapper', follow: followBags,
       sized: '.bag-panel', below: '.bottom-hint', hint: '.bottom-hint',
-      css: OWN_BAGS + BAG_HINTS + '.bag-panel.is-basket-panel .panel{min-width:min-content}', offCss: HINT_ROOM,
+      css: BAG_SLOT + OWN_BAGS + BAG_HINTS + '.bag-panel.is-basket-panel .panel{min-width:min-content}', offCss: BAG_SLOT + HINT_ROOM,
     },
     // The shop's left column hangs out of its slot whenever it is taller than the bag's rows. The dark layer behind the
     // shop is as big as the window, so it shrinks with the screen unless it is sized from the window again.

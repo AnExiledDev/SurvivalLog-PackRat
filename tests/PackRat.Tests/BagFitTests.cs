@@ -105,6 +105,25 @@ public class BagFitTests
     }
 
     /// <summary>
+    /// The feed grinder, new in Survival Log 1.2, is laid out like the brewing screen and the game never shrinks it, so a
+    /// big bag ran it off the bottom of the window. With ScrollBars on the bag scrolls, and with it off the screen
+    /// shrinks to fit.
+    /// </summary>
+    [Fact]
+    public void The_feed_grinder_fits_a_big_bag_in_the_window()
+    {
+        var page = new Fit("page: 'FeedMill', root: '.feed-system', w: 1280, h: 720, parts: [{ grid: '#bagGrid', w: 400, h: 1000 }, { grid: '#binGrid', w: 336, h: 336 }]");
+
+        Assert.True(page.Number("rootTop()") >= 0);
+        Assert.True(page.Number("rootBottom()") <= 720);
+        Assert.Equal(336, page.Number("boxOf('#binGrid').offsetHeight"));
+
+        page.Run("window.__slprBagsScroll(false)");
+
+        Assert.Equal((720 - 48) / 1000.0, page.Number("zoom()"), 3);
+    }
+
+    /// <summary>
     /// The trap screen centres the bag, the cage panel and the storage box in the window one by one, and the game never
     /// shrinks it. On a small window the cage panel is taller than the window and pokes out, as it does without the mod.
     /// The bag is cut so its own column fits the window, title and all, and the storage box keeps all of its rows.
@@ -290,6 +309,24 @@ public class BagFitTests
         page.Run("window.__slprBagsScroll(true)");
 
         Assert.Equal("true", page.Text(room + ".disabled"));
+    }
+
+    /// <summary>
+    /// With ScrollBars off the bag's panel still stays in its space, so many storage tabs can't push the bag's side off
+    /// the left of the window.
+    /// </summary>
+    [Fact]
+    public void With_scrollbars_off_the_bag_screen_still_keeps_the_bags_panel_in_its_space()
+    {
+        var page = new Fit("page: 'BackpackUI', root: '.backpack-container', shrink: 24, w: 1280, h: 720, parts: [{ grid: '#bag', wrapper: true, w: 400, h: 300 }]");
+        const string off = "frame.contentDocument.head.children.filter(function (c) { return c.id === 'slpackrat-bag-shrink'; })[0]";
+
+        page.Run("window.__slprBagsScroll(false)");
+
+        var css = page.Text(off + ".textContent");
+        Assert.Contains(".bag-slot.is-anchored>.bag-panel{position:relative", css);
+        Assert.Contains(".bag-slot.is-anchored .bag-tabs-scroll{contain:inline-size}", css);
+        Assert.Equal("false", page.Text(off + ".disabled"));
     }
 
     /// <summary>

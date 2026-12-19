@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.14
+
+- Made for Survival Log 1.2.24510.
+- Fixed the bag screen when you have a lot of storages. Their tabs could push the bag's side off the left of the screen, so its items never showed. It now stays on screen with ScrollBars on or off, and the tabs scroll in the room it has.
+- The feed grinder now fits a big bag in the window like the other screens. The bag scrolls with ScrollBars on, and the screen shrinks to fit with it off.
+
 ## 0.5.13
 
 - Made for Survival Log 1.2.24510.

@@ -65,19 +65,24 @@ public class BagScriptTests
     }
 
     /// <summary>
-    /// In Survival Log 1.2 the bag side's tab row holds the bag, the trunk and every storage at home. A long row made
-    /// the bag panel wider than its slot, and the panel hung off the left of the window. The row has to take the
-    /// panel's width and scroll instead.
+    /// With many storages the bag screen's tab row made the bag's panel wider than its space, and the panel grew off
+    /// the left of the window, taking the bag's grid with it. On every bag screen, cut to fit or not, the panel stays in
+    /// its space and the storage tabs add nothing to its width. The tabs pinned at the front still count, so a narrow
+    /// panel grows to hold them instead of letting them spill out.
     /// </summary>
     [Fact]
-    public void The_bag_screen_tab_row_takes_the_panel_width_instead_of_widening_it()
+    public void The_bag_screen_keeps_the_bags_panel_in_its_space()
     {
         var page = new Screen("/BackpackUI.html");
 
         page.Run(BagScroll.Script(true));
         page.Run("window.notifyPageReady('Backpack')");
 
-        Assert.Contains("[data-slpr-own] .bag-slot .a-tabs{width:0!important;min-width:100%!important}", page.Text("scrollStyles()[0].textContent"));
+        var css = page.Text("scrollStyles()[0].textContent");
+        Assert.Matches(@"(^|\})\.bag-slot\.is-anchored>\.bag-panel\{[^}]*position:relative", css);
+        Assert.Matches(@"(^|\})\.bag-slot\.is-anchored\{[^}]*min-width:min-content", css);
+        Assert.Matches(@"(^|\})\.bag-slot\.is-anchored \.bag-tabs-scroll\{[^}]*contain:inline-size", css);
+        Assert.DoesNotContain(".a-tabs{width:0", css);
     }
 
     /// <summary>

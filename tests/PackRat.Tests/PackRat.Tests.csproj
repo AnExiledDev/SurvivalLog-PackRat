@@ -14,6 +14,10 @@
   <!-- The pure core is compiled straight in, with the Toolkit's plain helper it uses, so the tests need none of the game or BepInEx assemblies. -->
   <ItemGroup>
     <Compile Include="..\..\src\PackRat\Core\*.cs" Link="Core\%(Filename)%(Extension)" />
+    <Compile Include="$(ToolkitSrc)\Core\Phrase.cs" Link="Toolkit\Phrase.cs" />
+    <Compile Include="$(ToolkitSrc)\Core\TextsCheck.cs" Link="Toolkit\TextsCheck.cs" />
+    <Compile Include="$(ToolkitSrc)\Core\JoinTexts.cs" Link="Toolkit\JoinTexts.cs" />
+    <Compile Include="$(ToolkitSrc)\Core\PageWords.cs" Link="Toolkit\PageWords.cs" />
     <Compile Include="$(ToolkitSrc)\Core\JsText.cs" Link="Toolkit\JsText.cs" />
   </ItemGroup>
 
@@ -23,6 +27,7 @@
     <EmbeddedResource Include="..\..\src\PackRat\Page\bags.js" LogicalName="PackRat.bags.js" Link="Page\bags.js" />
     <EmbeddedResource Include="..\..\src\PackRat\Page\data.js" LogicalName="PackRat.data.js" Link="Page\data.js" />
     <EmbeddedResource Include="$(ToolkitSrc)\api.js" LogicalName="ExiledToolkit.api.js" Link="Toolkit\api.js" />
+    <EmbeddedResource Include="$(ToolkitSrc)\text.js" LogicalName="ExiledToolkit.text.js" Link="Toolkit\text.js" />
   </ItemGroup>
 
   <ItemGroup>

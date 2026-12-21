@@ -14,9 +14,9 @@ namespace PackRat;
 public sealed class Plugin : BasePlugin
 {
     internal const string Guid = "com.dev.survivallog.packrat";
-    private const string Version = "0.5.14";
+    private const string Version = "0.5.15";
     private const string ToolkitGuid = "com.dev.survivallog.exiledtoolkit";
-    private const string ToolkitVersion = ">=0.25.0";
+    private const string ToolkitVersion = ">=0.36.1";
 
     private Settings? _settings;
 
@@ -59,7 +59,7 @@ public sealed class Plugin : BasePlugin
 
         try
         {
-            if (Toasts.Show(new ToastRequest(Texts.Source(zh), title) { Body = body, Kind = kind }).IsNone) Write("a toast was not shown: " + title);
+            if (Toasts.Show(new ToastRequest(Texts.Source.Pick(zh), title) { Body = body, Kind = kind }).IsNone) Write("a toast was not shown: " + title);
         }
         catch (Exception ex)
         {

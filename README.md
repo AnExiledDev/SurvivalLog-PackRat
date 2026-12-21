@@ -80,7 +80,7 @@ To reach me directly, message `exiled.dev` on Discord. You can find me in the [u
 
 ## Build
 
-This is a BepInEx 6 IL2CPP plugin. It compiles against BepInEx, the game's IL2CPP interop assemblies and Exiled's Toolkit 0.25.0 or newer, so a game install with BepInEx set up and started once is required. The .NET 8 SDK is required.
+This is a BepInEx 6 IL2CPP plugin. It compiles against BepInEx, the game's IL2CPP interop assemblies and Exiled's Toolkit 0.36.1 or newer, so a game install with BepInEx set up and started once is required. The .NET 8 SDK is required.
 
 ```
 dotnet build src/PackRat -c Release -p:GameDir="C:\path\to\Survival Log" -p:ToolkitDll="C:\path\to\ExiledToolkit.dll"

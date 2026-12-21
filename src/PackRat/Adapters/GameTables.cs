@@ -166,6 +166,75 @@ internal static class GameTables
         return result;
     }
 
+    /// <summary>
+    /// The names from the translation pack the game is using, for the tabs (see <see cref="ShownNames"/>), or null when the
+    /// tables or the pack's text are not loaded yet. A name the pack lacks is left out.
+    /// </summary>
+    public static ShownNames? ReadShownNames()
+    {
+        var config = GameSingleton.Existing<ConfigManager>();
+        var bags = config?._Config_Bag_Dict;
+        var items = config?._Config_Item_Dict;
+        var furniture = config?._Config_Furniture_Dict;
+        var subCategories = config?._Config_ItemSubCategory_Dict;
+
+        if (config == null || bags == null || items == null || bags.Count == 0 || items.Count == 0) return null;
+
+        string? Text(string? key) => GameNames.Translate(config, key) is { } text ? ShownNames.Clean(text) : null;
+
+        var itemNames = new Dictionary<int, string>();
+        var categoryNames = new Dictionary<int, string>();
+
+        foreach (var row in items.Values)
+        {
+            if (row == null) continue;
+            if (Text(row._ItemName_k__BackingField) is { } name) itemNames[row._ID_k__BackingField] = name;
+
+            var category = row._Category_k__BackingField;
+
+            if (!categoryNames.ContainsKey(category) && Text("ConstantText_Text_ItemType" + category) is { } categoryName) categoryNames[category] = categoryName;
+        }
+
+        // No names at all means the pack's text is not loaded yet.
+        if (itemNames.Count == 0) return null;
+
+        var bagNames = new Dictionary<int, string>();
+        var zh = GameLanguage.IsChinese();
+
+        foreach (var row in bags.Values)
+        {
+            if (row == null || Text(row._Name_k__BackingField) is not { } name) continue;
+
+            var id = row._ID_k__BackingField;
+
+            if (ShownNames.Owners.TryGetValue(id, out var player) && Text("Player_Name_" + player) is { } owner) name = Texts.WithOwner.Say(zh, name, ShownNames.OwnerOf(owner));
+
+            bagNames[id] = name;
+        }
+
+        var pieceNames = new Dictionary<int, string>();
+
+        if (furniture != null)
+        {
+            foreach (var row in furniture.Values)
+            {
+                if (row != null && row._BagId_k__BackingField != 0 && Text(row._Name_k__BackingField) is { } name) pieceNames[row._ID_k__BackingField] = name;
+            }
+        }
+
+        var subNames = new Dictionary<int, string>();
+
+        if (subCategories != null)
+        {
+            foreach (var id in subCategories.Keys)
+            {
+                if (Text("ItemSubCategory_Name_" + id) is { } name) subNames[id] = name;
+            }
+        }
+
+        return new ShownNames(itemNames, bagNames, pieceNames, categoryNames, subNames);
+    }
+
     private static string WriteOverweight(ConfigManager config, TableSettings settings)
     {
         var global = config._Config_GlobalSetting_Dict;

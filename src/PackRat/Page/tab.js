@@ -2,7 +2,9 @@
 // PackRat.Items.json; both apply right away in a game, or when a save loads. Runs in Root.html and only once: the plugin sends it
 // again whenever the web view lost it. Talks to the plugin through vuplex.postMessage("slmod|packrat|...") and is
 // answered through window.__slpackrat. The names and icons of the game's inventories and items come once per page
-// as window.__slpackratData; the game's live sizes and weights come with every load.
+// as window.__slpackratData; the game's live sizes and weights come with every load. Every word the tabs show comes from
+// the plugin as window.__slpackratWords (Core/TabTexts.cs), and when the game uses a translation pack, the names from
+// the pack come as window.__slpackratNames (Core/ShownNames.cs).
 (function () {
   if (window.__slpackrat) return;
 
@@ -27,12 +29,12 @@
   // The same categories as the plugin's (Core/Inventories.cs): inventories of about the same size, so one size suits
   // the whole category. The plugin names each inventory's category with every load; categoryOf is only a fallback.
   const CATEGORIES = [
-    { key: 'bags', grp: 'bag', en: 'Bags', zh: '背包' },
-    { key: 'vehicles', grp: 'vehicle', en: 'Vehicles', zh: '载具' },
-    { key: 'small', grp: 'storage', en: 'Small storage', zh: '小型储物', cells: 24 },
-    { key: 'medium', grp: 'storage', en: 'Medium storage', zh: '中型储物', cells: 60 },
-    { key: 'large', grp: 'storage', en: 'Large storage', zh: '大型储物', cells: 140 },
-    { key: 'xlarge', grp: 'storage', en: 'Extra large storage', zh: '超大型储物', cells: Infinity },
+    { key: 'bags', grp: 'bag', en: 'Bags' },
+    { key: 'vehicles', grp: 'vehicle', en: 'Vehicles' },
+    { key: 'small', grp: 'storage', en: 'Small storage', cells: 24 },
+    { key: 'medium', grp: 'storage', en: 'Medium storage', cells: 60 },
+    { key: 'large', grp: 'storage', en: 'Large storage', cells: 140 },
+    { key: 'xlarge', grp: 'storage', en: 'Extra large storage', cells: Infinity },
   ];
   const CATEGORY = {};
   CATEGORIES.forEach((c, i) => { c.order = i; CATEGORY[c.key] = c; });
@@ -40,10 +42,10 @@
   const KITTEN_BACKPACK = 1070;
 
   const LOADS = {
-    haul: { en: 'Scavenging run', zh: '一次普通搜刮', picks: [[1, 10], [9, 8], [2, 3], [3, 2], [6, 2], [19, 2], [13, 1], [14, 2]] },
-    food: { en: 'Food run', zh: '一次食物采购', picks: [[1, 30]] },
-    build: { en: 'Furniture', zh: '家具包裹', picks: [[14, 8], [9, 10]] },
-    none: { en: 'Empty', zh: '空', picks: [] },
+    haul: { en: 'Scavenging run', picks: [[1, 10], [9, 8], [2, 3], [3, 2], [6, 2], [19, 2], [13, 1], [14, 2]] },
+    food: { en: 'Food run', picks: [[1, 30]] },
+    build: { en: 'Furniture', picks: [[14, 8], [9, 10]] },
+    none: { en: 'Empty', picks: [] },
   };
 
   const RES = (function () {
@@ -89,11 +91,18 @@
     return { allOne: false, allHalf: false, cats: {}, subs: {}, ids: {} };
   }
 
-  const T = (en, zh) => st.lang === 'zh' ? zh : en;
-  const nameOf = n => n ? (st.lang === 'zh' ? n.zh : n.en) : '';
-  const itemName = it => st.lang === 'zh' ? it.zh : it.en;
+  // The words in one language, or in the language the tab shows. A line the plugin did not send shows in English.
+  const wordIn = (lang, en) => window.ExiledText.tr((window.__slpackratWords || {})[lang], en);
+  const words = () => (window.__slpackratWords || {})[st.lang];
+  const tr = (en, ...args) => window.ExiledText.tr(words(), en, ...args);
+  const counted = (one, many, n, ...more) => window.ExiledText.count(words(), one, many, n, ...more);
+
+  // A name from the translation pack goes on top of data.js's English and Chinese (see build).
+  const withOwn = (name, own) => own ? Object.assign({}, name, { own }) : name;
+  const nameOf = n => n ? n.own || (st.lang === 'zh' ? n.zh : n.en) : '';
+  const itemName = it => it.own || (st.lang === 'zh' ? it.zh : it.en);
   const kg = grams => (grams / 1000).toFixed(grams < 10000 ? 1 : 0);
-  const limitKg = limit => limit > 0 ? (limit / 1000).toFixed(1) + ' kg' : T('no limit', '无上限');
+  const limitKg = limit => limit > 0 ? (limit / 1000).toFixed(1) + ' kg' : tr('no limit');
   const img = file => file ? '<img src="' + esc(RES + file) + '" loading="lazy" alt="">' : glyph();
 
   function esc(s) {
@@ -114,6 +123,8 @@
   // 1-4) are one entry with levels.
   function build(live) {
     const D = window.__slpackratData;
+    const N = window.__slpackratNames || {};
+    const own = (list, id) => isObj(list) ? list[id] : undefined;
     const bags = isObj(live.bags) ? live.bags : {};
     const items = isObj(live.items) ? live.items : {};
 
@@ -121,8 +132,8 @@
 
     bagById.clear();
     itemById.clear();
-    SUBS = isObj(D.subs) ? D.subs : {};
-    CATS = isObj(D.cats) ? D.cats : {};
+    SUBS = overlay(D.subs, N.subs);
+    CATS = overlay(D.cats, N.cats);
 
     const byName = new Map();
     ENTRIES = [];
@@ -130,6 +141,8 @@
     for (const src of D.bags) {
       const now = bags[src.id];
       const b = Object.assign({}, src);
+      b.name = withOwn(src.name, own(N.bags, src.id));
+      b.pieces = (src.pieces || []).map(p => withOwn(p, own(N.furniture, p.id)));
 
       if (Array.isArray(now) && now.length >= 3) {
         b.w = now[0];
@@ -159,7 +172,7 @@
 
     ITEMS = D.items.map(a => {
       const now = items[a[0]];
-      const it = { id: a[0], en: a[1], zh: a[2], w: a[3], h: a[4], g: a[5], cat: a[6], sub: a[7], icon: a[8], stack: a[9] };
+      const it = { id: a[0], en: a[1], zh: a[2], own: own(N.items, a[0]), w: a[3], h: a[4], g: a[5], cat: a[6], sub: a[7], icon: a[8], stack: a[9] };
 
       if (Array.isArray(now) && now.length >= 3) {
         it.w = now[0];
@@ -174,6 +187,17 @@
     }).filter(it => it.w > 0 && it.h > 0);
 
     for (const it of ITEMS) itemById.set(it.id, it);
+  }
+
+  // data.js's names by id, each with the pack's name on top when there is one.
+  function overlay(names, own) {
+    const out = {};
+
+    if (!isObj(names)) return out;
+
+    for (const id of Object.keys(names)) out[id] = withOwn(names[id], isObj(own) ? own[id] : undefined);
+
+    return out;
   }
 
   // ===== The rules, the same as the plugin's =====
@@ -503,7 +527,7 @@
   function saved(kind, ok, msg) {
     st.status[kind] = ok ? null : { error: String(msg || '') };
 
-    if (!ok) toast(esc(msg || T('Not saved.', '未保存。')), true);
+    if (!ok) toast(esc(msg || tr('Not saved.')), true);
 
     rerender();
   }
@@ -561,9 +585,9 @@
     const s = st.status[kind];
 
     try {
-      if (s && s.error) ctx.footer('<b>' + FILES[kind] + '</b> &middot; ' + T('not saved: ', '未保存：') + esc(s.error), true);
-      else if (s && s.pending) ctx.footer('<b>' + FILES[kind] + '</b> &middot; ' + T('saving', '正在保存'), false);
-      else ctx.footer(T('Saved to <b>' + FILES[kind] + '</b>. In a game, changes apply right away.', '保存在 <b>' + FILES[kind] + '</b>。游戏中立即生效。'), false);
+      if (s && s.error) ctx.footer('<b>' + FILES[kind] + '</b> &middot; ' + tr('not saved: {0}', esc(s.error)), true);
+      else if (s && s.pending) ctx.footer('<b>' + FILES[kind] + '</b> &middot; ' + tr('saving'), false);
+      else ctx.footer(tr('Saved to <b>{0}</b>. In a game, changes apply right away.', FILES[kind]), false);
     } catch (e) { /* Mod Manager's footer is gone; the tab still works */ }
   }
 
@@ -571,7 +595,7 @@
   function resetButton(act, label) {
     const armed = st.resetArmed === act;
 
-    return '<div class="pr-acts"><div class="key-btn danger" data-act="' + act + '">' + (armed ? T('CLICK AGAIN TO RESET', '再点一次以重置') : label) + '</div></div>';
+    return '<div class="pr-acts"><div class="key-btn danger" data-act="' + act + '">' + (armed ? tr('CLICK AGAIN TO RESET') : label) + '</div></div>';
   }
 
   function bindReset(root, act, reset) {
@@ -674,7 +698,7 @@
     const body = tab.root;
 
     if (!st.loaded) {
-      patch(body, '<div class="pr"><div class="pr-loading">' + T('Loading the game\'s inventories and items...', '正在读取游戏的库存和物品...') + '</div></div>');
+      patch(body, '<div class="pr"><div class="pr-loading">' + tr("Loading the game's inventories and items...") + '</div></div>');
       askForData();
 
       return;
@@ -692,7 +716,7 @@
     const entry = ENTRIES.find(e => e.key === ui.entry) || ENTRIES[0];
 
     if (!entry) {
-      patch(body, '<div class="pr"><div class="gv-empty">' + T('No inventories found.', '没有找到库存。') + '</div></div>');
+      patch(body, '<div class="pr"><div class="gv-empty">' + tr('No inventories found.') + '</div></div>');
       return;
     }
 
@@ -700,16 +724,14 @@
     ui.level = Math.min(ui.level, entry.rows.length - 1);
 
     patch(body, '<div class="pr">' + gridsTop() + '<div class="pr-main"><div class="pr-side">' + entryFinder() + '<div class="lr-list pr-list">' + entryList() + '</div></div>'
-      + '<div class="pr-ed">' + entryEditor(entry) + '</div></div>' + resetButton('reset-grids', T('RESET ALL INVENTORIES', '全部恢复默认')) + '</div>');
+      + '<div class="pr-ed">' + entryEditor(entry) + '</div></div>' + resetButton('reset-grids', tr('RESET ALL INVENTORIES')) + '</div>');
     keepScroll(body, '.pr-list', ui.ggrp);
     keepScroll(body, '.pr-ed', entry.key);
     bindGrids(body, entry);
   }
 
   function categoryName(cat) {
-    const c = CATEGORY[cat];
-
-    return T(c.en, c.zh);
+    return tr(CATEGORY[cat].en);
   }
 
   function catSummary(cat) {
@@ -725,25 +747,29 @@
   function gridsTop() {
     const g = st.grids;
 
-    return '<div class="pr-top"><div class="pr-top-l"><div class="pr-top-t">' + T('SIZE MULTIPLIER', '大小倍率') + '</div>'
-      + '<div class="pr-scale' + (g.all !== 1 ? ' chg' : '') + '"><span>' + T('All inventories', '全部库存') + '</span>' + stepper('scale', g.all.toFixed(2), 'x') + '</div>'
-      + '<em>' + T('Each category below can have its own multiplier.', '下方每个类别都可以单独设置倍率。') + '</em></div><div class="pr-top-r"><span>' + T('Preview', '预览') + '</span><div class="pr-seg">'
-      + Object.keys(LOADS).map(k => '<span data-load="' + k + '"' + (ui.load === k ? ' class="on"' : '') + '>' + T(LOADS[k].en, LOADS[k].zh) + '</span>').join('') + '</div></div></div>';
+    return '<div class="pr-top"><div class="pr-top-l"><div class="pr-top-t">' + tr('SIZE MULTIPLIER') + '</div>'
+      + '<div class="pr-scale' + (g.all !== 1 ? ' chg' : '') + '"><span>' + tr('All inventories') + '</span>' + stepper('scale', g.all.toFixed(2), 'x') + '</div>'
+      + '<em>' + tr('Each category below can have its own multiplier.') + '</em></div><div class="pr-top-r"><span>' + tr('Preview') + '</span><div class="pr-seg">'
+      + Object.keys(LOADS).map(k => '<span data-load="' + k + '"' + (ui.load === k ? ' class="on"' : '') + '>' + tr(LOADS[k].en) + '</span>').join('') + '</div></div></div>';
   }
 
   function entryFinder() {
     const count = grp => ENTRIES.filter(e => grp === 'all' || (grp === 'chg' ? isEntryChanged(e) : e.grp === grp)).length;
-    const chip = (k, en, zh) => '<span data-grp="' + k + '"' + (ui.ggrp === k ? ' class="on"' : '') + '>' + T(en, zh) + ' <i>' + count(k) + '</i></span>';
+    const chip = (k, label) => '<span data-grp="' + k + '"' + (ui.ggrp === k ? ' class="on"' : '') + '>' + label + ' <i>' + count(k) + '</i></span>';
 
-    return '<input class="q pr-q" placeholder="' + T('Search', '搜索') + '" value="' + esc(ui.gq) + '">'
-      + '<div class="lr-chips pr-chips">' + chip('all', 'All', '全部') + chip('bag', 'Bags', '背包') + chip('vehicle', 'Vehicles', '载具') + chip('storage', 'Storage', '储物') + chip('chg', 'Changed', '已改') + '</div>';
+    return '<input class="q pr-q" placeholder="' + tr('Search') + '" value="' + esc(ui.gq) + '">'
+      + '<div class="lr-chips pr-chips">' + chip('all', tr('All')) + chip('bag', tr('Bags')) + chip('vehicle', tr('Vehicles')) + chip('storage', tr('Storage')) + chip('chg', tr('Changed')) + '</div>';
   }
 
   function entryMatches(e) {
     if (ui.ggrp === 'chg' && !isEntryChanged(e)) return false;
     if (ui.ggrp !== 'all' && ui.ggrp !== 'chg' && e.grp !== ui.ggrp) return false;
-    return matchesSearch([e.name.en, e.name.zh, ...e.rows.flatMap(r => (r.pieces || []).flatMap(p => [p.en, p.zh]))], ui.gq);
+    return matchesSearch(entryTexts(e), ui.gq);
   }
+
+  // Every name a search looks in: the inventory's and its furniture's, in English, Chinese and the pack's language.
+  const nameTexts = n => [n.en, n.zh, n.own];
+  const entryTexts = e => [...nameTexts(e.name), ...e.rows.flatMap(r => (r.pieces || []).flatMap(nameTexts))];
 
   function entryList() {
     let out = '';
@@ -760,14 +786,14 @@
       const g = gridOf(r.id);
       const isChanged = isEntryChanged(e);
       const size = g.w === g.gameW && g.h === g.gameH ? g.w + 'x' + g.h : '<s>' + g.gameW + 'x' + g.gameH + '</s> ' + g.w + 'x' + g.h;
-      const sub = e.rows.length > 1 ? T(e.rows.length + ' levels', e.rows.length + ' 级') : r.npieces > 1 ? T(r.npieces + ' pieces', r.npieces + ' 种家具') : r.npieces === 1 ? nameOf(r.pieces[0]) : '';
+      const sub = e.rows.length > 1 ? counted('{0} level', '{0} levels', e.rows.length) : r.npieces > 1 ? counted('{0} piece', '{0} pieces', r.npieces) : r.npieces === 1 ? nameOf(r.pieces[0]) : '';
 
       out += '<div class="ab pr-ab' + (e.key === ui.entry ? ' sel' : '') + '" data-entry="' + esc(e.key) + '">' + img(e.icon)
         + '<div><div class="nm">' + esc(nameOf(e.name)) + '</div><div class="mt"><span class="lvn">' + size + '</span><span>' + limitKg(g.limit) + '</span><span class="pr-sub">' + esc(sub) + '</span></div></div>'
-        + (isChanged ? '<span class="pip chg">' + T('CHANGED', '已改') + '</span>' : '<span></span>') + '</div>';
+        + (isChanged ? '<span class="pip chg">' + tr('CHANGED') + '</span>' : '<span></span>') + '</div>';
     }
 
-    return out || '<div class="gv-empty">' + T('Nothing matches.', '没有匹配项。') + '</div>';
+    return out || '<div class="gv-empty">' + tr('Nothing matches.') + '</div>';
   }
 
   function entryEditor(e) {
@@ -780,22 +806,23 @@
     const gameCells = g.gameW * g.gameH;
     const diff = Math.round((cells / gameCells - 1) * 100);
     const fits = g.w <= 16 && g.h <= 12;
-    const pieces = r.npieces ? r.pieces.slice(0, 4).map(nameOf).join(', ') + (r.npieces > 4 ? T(' and ' + (r.npieces - 4) + ' more', ' 等 ' + r.npieces + ' 种') : '') : '';
-    const levels = e.rows.length > 1 ? '<div class="pr-levels">' + e.rows.map((x, i) => { const xg = gridOf(x.id); return '<span data-level="' + i + '"' + (i === ui.level ? ' class="on"' : '') + '>' + T('Level ', '等级 ') + (i + 1) + ' <i>' + xg.w + 'x' + xg.h + '</i></span>'; }).join('') + '</div>' : '';
+    const shownPieces = r.pieces.slice(0, 4).map(nameOf).join(tr(', '));
+    const pieces = !r.npieces ? '' : r.npieces > 4 ? tr('{0} and {1} more', shownPieces, r.npieces - 4) : shownPieces;
+    const levels = e.rows.length > 1 ? '<div class="pr-levels">' + e.rows.map((x, i) => { const xg = gridOf(x.id); return '<span data-level="' + i + '"' + (i === ui.level ? ' class="on"' : '') + '>' + tr('Level {0}', i + 1) + ' <i>' + xg.w + 'x' + xg.h + '</i></span>'; }).join('') + '</div>' : '';
     const ownCat = isNum(rule.x) && rule.x !== 1;
-    const from = own.w || own.h ? T('Custom', '自定义') : rule.w || rule.h ? T('Category size', '类别大小')
-      : scale !== 1 ? T((ownCat ? 'Category' : 'All') + ' multiplier (' + scale.toFixed(2) + 'x)', (ownCat ? '类别' : '全部') + '倍率（' + scale.toFixed(2) + 'x）') : T('Default', '默认');
-    const accept = r.accept ? catNames(r.accept) : null;
+    const from = own.w || own.h ? tr('Custom') : rule.w || rule.h ? tr('Category size')
+      : scale !== 1 ? (ownCat ? tr('Category multiplier ({0}x)', scale.toFixed(2)) : tr('All multiplier ({0}x)', scale.toFixed(2))) : tr('Default');
+    const accept = r.accept ? itemCatName(r.accept) : null;
 
-    return '<div class="pr-ed-h">' + img(e.icon) + '<div><div class="pr-ed-t">' + esc(nameOf(e.name)) + '</div><div class="pr-ed-s">' + categoryName(r.cat) + (pieces ? ' &middot; ' + T('Used by ', '用于：') + esc(pieces) : '')
-      + (accept ? ' &middot; ' + T(accept[0] + ' only', '仅限' + accept[1]) : '') + '</div></div>' + levels + '</div>'
+    return '<div class="pr-ed-h">' + img(e.icon) + '<div><div class="pr-ed-t">' + esc(nameOf(e.name)) + '</div><div class="pr-ed-s">' + categoryName(r.cat) + (pieces ? ' &middot; ' + tr('Used by {0}', esc(pieces)) : '')
+      + (accept ? ' &middot; ' + tr('{0} only', esc(accept)) : '') + '</div></div>' + levels + '</div>'
       + inventoryCatEditor(r)
-      + '<div class="pr-ctl"><div class="pr-ctl-t">' + T('This inventory', '此库存') + '</div><div><label>' + T('Columns', '列') + '</label>' + stepper('w', g.w, '', ' data-id="' + r.id + '"') + '</div>'
-      + '<div><label>' + T('Rows', '行') + '</label>' + stepper('h', g.h, '', ' data-id="' + r.id + '"') + '</div>'
-      + '<div><label>' + T('Weight limit', '负重上限') + '</label>' + (g.gameLimit > 0 || own.kg != null ? stepper('kg', (g.limit / 1000).toFixed(1), 'kg', ' data-id="' + r.id + '"') : '<span class="pr-nolimit">' + T('No limit', '无上限') + '</span>') + '</div>'
-      + '<div class="pr-from"><label>' + T('Source', '来源') + '</label><b>' + from + '</b>' + (g.hasOverride ? '<a data-act="clear-row" data-id="' + r.id + '">' + T('Reset', '重置') + '</a>' : '') + '</div>'
-      + '<div class="pr-stat"><b>' + cells + '</b> ' + T('cells', '格') + ' <span class="' + (diff > 0 ? 'up' : diff < 0 ? 'down' : '') + '">' + (diff === 0 ? T('(default)', '（默认）') : (diff > 0 ? '+' : '') + diff + '%') + '</span>'
-      + '<div class="pr-fit ' + (fits ? 'ok' : 'warn') + '">' + (fits ? T('Fits on a 1080p screen', '1080p 屏幕可完整显示') : T('May need scrolling at 1080p', '1080p 下可能需要滚动')) + '</div></div></div>'
+      + '<div class="pr-ctl"><div class="pr-ctl-t">' + tr('This inventory') + '</div><div><label>' + tr('Columns') + '</label>' + stepper('w', g.w, '', ' data-id="' + r.id + '"') + '</div>'
+      + '<div><label>' + tr('Rows') + '</label>' + stepper('h', g.h, '', ' data-id="' + r.id + '"') + '</div>'
+      + '<div><label>' + tr('Weight limit') + '</label>' + (g.gameLimit > 0 || own.kg != null ? stepper('kg', (g.limit / 1000).toFixed(1), 'kg', ' data-id="' + r.id + '"') : '<span class="pr-nolimit">' + tr('No limit') + '</span>') + '</div>'
+      + '<div class="pr-from"><label>' + tr('Source') + '</label><b>' + from + '</b>' + (g.hasOverride ? '<a data-act="clear-row" data-id="' + r.id + '">' + tr('Reset') + '</a>' : '') + '</div>'
+      + '<div class="pr-stat">' + counted('<b>{0}</b> cell', '<b>{0}</b> cells', cells) + ' <span class="' + (diff > 0 ? 'up' : diff < 0 ? 'down' : '') + '">' + (diff === 0 ? tr('(default)') : (diff > 0 ? '+' : '') + diff + '%') + '</span>'
+      + '<div class="pr-fit ' + (fits ? 'ok' : 'warn') + '">' + (fits ? tr('Fits on a 1080p screen') : tr('May need scrolling at 1080p')) + '</div></div></div>'
       + gridPreview(r, g);
   }
 
@@ -804,13 +831,13 @@
     const rule = catRule(r.cat);
     const n = ENTRIES.filter(e => e.cat === r.cat).length;
     const isSet = Object.keys(rule).length > 0;
-    const auto = T('auto', '自动');
+    const auto = tr('auto');
 
-    return '<div class="pr-ctl pr-catctl' + (isSet ? ' chg' : '') + '"><div class="pr-ctl-t">' + T('Category', '类别') + '<b>' + categoryName(r.cat) + '</b><i>' + T(n + (n === 1 ? ' inventory' : ' inventories'), n + ' 个库存') + '</i></div>'
-      + '<div><label>' + T('Multiplier', '倍率') + '</label>' + stepper('cx', (isNum(rule.x) ? rule.x : 1).toFixed(2), 'x') + '</div>'
-      + '<div><label>' + T('Columns', '列') + '</label>' + stepper('cw', rule.w || '', '', '', auto) + '</div>'
-      + '<div><label>' + T('Rows', '行') + '</label>' + stepper('ch', rule.h || '', '', '', auto) + '</div>'
-      + (isSet ? '<div class="pr-from"><label>&nbsp;</label><a data-act="clear-cat">' + T('Reset', '重置') + '</a></div>' : '') + '</div>';
+    return '<div class="pr-ctl pr-catctl' + (isSet ? ' chg' : '') + '"><div class="pr-ctl-t">' + tr('Category') + '<b>' + categoryName(r.cat) + '</b><i>' + counted('{0} inventory', '{0} inventories', n) + '</i></div>'
+      + '<div><label>' + tr('Multiplier') + '</label>' + stepper('cx', (isNum(rule.x) ? rule.x : 1).toFixed(2), 'x') + '</div>'
+      + '<div><label>' + tr('Columns') + '</label>' + stepper('cw', rule.w || '', '', '', auto) + '</div>'
+      + '<div><label>' + tr('Rows') + '</label>' + stepper('ch', rule.h || '', '', '', auto) + '</div>'
+      + (isSet ? '<div class="pr-from"><label>&nbsp;</label><a data-act="clear-cat">' + tr('Reset') + '</a></div>' : '') + '</div>';
   }
 
   // A fixed box, like the Items tab: the editor never needs its own scrollbar and the grid is never shrunk by a guess at the window.
@@ -828,11 +855,11 @@
       tiles += '<div class="pr-it" style="left:' + p.x * cell + 'px;top:' + p.y * cell + 'px;width:' + p.w * cell + 'px;height:' + p.h * cell + 'px" title="' + esc(itemName(p.it)) + ' ' + p.w + 'x' + p.h + '">' + img(p.it.icon) + '</div>';
     }
 
-    const ghost = '<div class="pr-ghost" style="width:' + g.gameW * cell + 'px;height:' + g.gameH * cell + 'px"><em>' + T('default ', '默认 ') + g.gameW + 'x' + g.gameH + '</em></div>';
+    const ghost = '<div class="pr-ghost" style="width:' + g.gameW * cell + 'px;height:' + g.gameH * cell + 'px"><em>' + tr('default {0}', g.gameW + 'x' + g.gameH) + '</em></div>';
     const weightBar = g.limit > 0 ? '<div class="pr-wbar"><span>' + kg(grams) + ' / ' + (g.limit / 1000).toFixed(1) + ' kg</span><i style="width:' + Math.min(100, grams / g.limit * 100) + '%"' + (grams > g.limit ? ' class="over"' : '') + '></i></div>' : '';
-    const verdict = !load.length ? T('Empty.', '空。')
-      : left.length ? '<b class="warn">' + T(left.length + ' of ' + load.length + ' items don\'t fit.', load.length + ' 件物品中有 ' + left.length + ' 件放不下。') + '</b> ' + (shrunk ? T('In a game, they go into the shopping bags in the living room.', '游戏中会装进客厅的购物袋。') : '')
-      : '<b class="ok">' + T('All ' + load.length + ' items fit.', load.length + ' 件物品全部放得下。') + '</b> ' + T(free + ' cells free.', '剩余 ' + free + ' 格。');
+    const verdict = !load.length ? tr('Empty.')
+      : left.length ? '<b class="warn">' + counted("{0} of {1} items doesn't fit.", "{0} of {1} items don't fit.", left.length, load.length) + '</b> ' + (shrunk ? tr('In a game, they go into the shopping bags in the living room.') : '')
+      : '<b class="ok">' + counted('{0} item fits.', 'All {0} items fit.', load.length) + '</b> ' + counted('{0} cell free.', '{0} cells free.', free);
 
     return '<div class="pr-pv"><div class="pr-pv-c" style="max-height:' + (box.h + 24) + 'px"><div class="pr-canvas" style="width:' + Math.max(g.w, g.gameW) * cell + 'px;height:' + Math.max(g.h, g.gameH) * cell + 'px">'
       + '<div class="pr-cells" style="width:' + g.w * cell + 'px;height:' + g.h * cell + 'px;background-size:' + cell + 'px ' + cell + 'px"></div>' + ghost + tiles + '</div></div>'
@@ -880,7 +907,7 @@
     if (!item) ui.item = null;
 
     patch(body, '<div class="pr">' + itemsTop() + '<div class="pr-main items"><div class="pr-side"><div class="lr-list pr-cats">' + catList() + '</div></div><div class="pr-ed">' + catEditor() + '</div></div>'
-      + resetButton('reset-items', T('RESET ALL ITEMS', '全部物品恢复默认')) + (item ? itemEditor(item) : '') + '</div>');
+      + resetButton('reset-items', tr('RESET ALL ITEMS')) + (item ? itemEditor(item) : '') + '</div>');
     keepScroll(body, '.pr-ed', ui.cat + '|' + ui.sub);
     keepScroll(body, '.pr-tiles', ui.cat + '|' + ui.sub + '|' + ui.iq);
     holdRow(body);
@@ -896,10 +923,10 @@
 
     const toggle = (act, on) => '<label class="setting-toggle"><input type="checkbox" data-act="' + act + '"' + (on ? ' checked' : '') + '><span class="track"></span><span class="knob"></span></label>';
 
-    return '<div class="pr-top"><div class="pr-top-l"><div class="pr-big' + (s.allOne || s.allHalf ? ' on' : '') + '"><div><div class="pr-sws"><b>' + T('All items 1x1', '所有物品1x1') + '</b>' + toggle('all-one', s.allOne)
-      + '<b>' + T('All items half size', '所有物品占格减半') + '</b>' + toggle('all-half', s.allHalf) + '</div><span>' + T('Category and item settings below override these.', '下方的类别和物品设置会覆盖这两项。') + '</span></div></div>'
-      + '<div class="pr-scale' + (st.itemWeight !== 1 ? ' chg' : '') + '"><span>' + T('Item weight', '物品重量') + '</span>' + stepper('iw', st.itemWeight.toFixed(2), 'x') + '</div></div>'
-      + '<div class="pr-dist"><div class="pr-dist-t">' + T('Item sizes (' + total.toLocaleString() + ' items)', '物品占格（共 ' + total.toLocaleString() + ' 件）') + '</div><div class="pr-dist-bar">' + bar + '</div><div class="pr-dist-l">' + legend + '</div></div></div>';
+    return '<div class="pr-top"><div class="pr-top-l"><div class="pr-big' + (s.allOne || s.allHalf ? ' on' : '') + '"><div><div class="pr-sws"><b>' + tr('All items 1x1') + '</b>' + toggle('all-one', s.allOne)
+      + '<b>' + tr('All items half size') + '</b>' + toggle('all-half', s.allHalf) + '</div><span>' + tr('Category and item settings below override these.') + '</span></div></div>'
+      + '<div class="pr-scale' + (st.itemWeight !== 1 ? ' chg' : '') + '"><span>' + tr('Item weight') + '</span>' + stepper('iw', st.itemWeight.toFixed(2), 'x') + '</div></div>'
+      + '<div class="pr-dist"><div class="pr-dist-t">' + counted('Item sizes ({0} item)', 'Item sizes ({0} items)', total) + '</div><div class="pr-dist-bar">' + bar + '</div><div class="pr-dist-l">' + legend + '</div></div></div>';
   }
 
   function ruleChip(rule) {
@@ -910,10 +937,12 @@
     return bits.length ? '<span class="pip chg">' + bits.join(' &middot; ') + '</span>' : '<span></span>';
   }
 
-  function catNames(cat) {
-    const n = CATS[cat];
+  function itemCatName(cat) {
+    return CATS[cat] ? nameOf(CATS[cat]) : tr('Category {0}', cat);
+  }
 
-    return n ? [n.en, n.zh] : ['Category ' + cat, '类别 ' + cat];
+  function subName(sub) {
+    return SUBS[sub] ? nameOf(SUBS[sub]) : tr('Other');
   }
 
   function catList() {
@@ -923,8 +952,7 @@
     let out = '';
 
     for (const [cat, n] of [...byCat.entries()].sort((a, b) => b[1] - a[1])) {
-      const names = catNames(cat);
-      out += '<div class="pr-cat' + (ui.cat === cat && ui.sub == null ? ' sel' : '') + '" data-cat="' + cat + '"><span class="nm">' + T(names[0], names[1]) + '</span><span class="n">' + n.toLocaleString() + '</span>' + ruleChip(st.items.cats[cat]) + '</div>';
+      out += '<div class="pr-cat' + (ui.cat === cat && ui.sub == null ? ' sel' : '') + '" data-cat="' + cat + '"><span class="nm">' + esc(itemCatName(cat)) + '</span><span class="n">' + n.toLocaleString() + '</span>' + ruleChip(st.items.cats[cat]) + '</div>';
 
       if (cat === 1 && ui.cat === 1) out += foodSubs();
     }
@@ -937,16 +965,14 @@
     for (const it of ITEMS) if (it.cat === 1) bySub.set(it.sub, (bySub.get(it.sub) || 0) + 1);
 
     return [...bySub.entries()].sort((a, b) => b[1] - a[1]).map(([sub, n]) => {
-      const names = SUBS[sub] || { en: 'Other', zh: '其他' };
-      return '<div class="pr-cat sub' + (ui.sub === sub ? ' sel' : '') + '" data-cat="1" data-sub="' + sub + '"><span class="nm">' + esc(nameOf(names)) + '</span><span class="n">' + n.toLocaleString() + '</span>' + ruleChip(st.items.subs[sub]) + '</div>';
+      return '<div class="pr-cat sub' + (ui.sub === sub ? ' sel' : '') + '" data-cat="1" data-sub="' + sub + '"><span class="nm">' + esc(subName(sub)) + '</span><span class="n">' + n.toLocaleString() + '</span>' + ruleChip(st.items.subs[sub]) + '</div>';
     }).join('');
   }
 
   function catTitle() {
-    const names = catNames(ui.cat);
-    if (ui.sub == null) return T(names[0], names[1]);
+    if (ui.sub == null) return esc(itemCatName(ui.cat));
 
-    return T(names[0], names[1]) + ' &rsaquo; ' + esc(nameOf(SUBS[ui.sub] || { en: 'Other', zh: '其他' }));
+    return esc(itemCatName(ui.cat)) + ' &rsaquo; ' + esc(subName(ui.sub));
   }
 
   function currentRule() {
@@ -957,26 +983,26 @@
     const cur = rule && rule.size ? rule.size.join('x') : '';
     const chips = SIZE_CHOICES.map(([w, hh]) => '<span data-size="' + w + 'x' + hh + '" class="pr-sz' + (cur === w + 'x' + hh ? ' on' : '') + '" title="' + w + 'x' + hh + '"><em style="grid-template-columns:repeat(' + w + ',9px);grid-template-rows:repeat(' + hh + ',9px)">' + '<u></u>'.repeat(w * hh) + '</em><b>' + w + 'x' + hh + '</b></span>').join('');
 
-    return '<div class="pr-szs" data-act="' + act + '"><span data-size="" class="pr-sz own' + (cur ? '' : ' on') + '"><b>' + T('Default', '默认') + '</b></span>' + chips + '</div>';
+    return '<div class="pr-szs" data-act="' + act + '"><span data-size="" class="pr-sz own' + (cur ? '' : ' on') + '"><b>' + tr('Default') + '</b></span>' + chips + '</div>';
   }
 
   function catEditor() {
     const list = catItems();
     const rule = currentRule() || {};
-    const shown = list.filter(it => matchesSearch([it.en, it.zh], ui.iq));
+    const shown = list.filter(it => matchesSearch(nameTexts(it), ui.iq));
     const counts = sizeCounts(list).slice(0, 4).map(([k, n]) => k + ' <b>' + n + '</b>').join(' &middot; ');
     const overrides = list.filter(it => st.items.ids[it.id]).length;
     let tiles = '';
 
     for (const it of shown.slice(0, ui.shown)) tiles += itemTile(it);
 
-    const more = shown.length > ui.shown ? '<div class="pr-more" data-act="more">' + T('Show more (' + (shown.length - ui.shown) + ' left)', '显示更多（还有 ' + (shown.length - ui.shown) + ' 件）') + '</div>' : '';
+    const more = shown.length > ui.shown ? '<div class="pr-more" data-act="more">' + tr('Show more ({0} left)', shown.length - ui.shown) + '</div>' : '';
 
-    return '<div class="pr-ce-h"><div><div class="pr-ed-t">' + catTitle() + '</div><div class="pr-ed-s">' + list.length.toLocaleString() + T(' items: ', ' 件：') + counts + (overrides ? ' &middot; <span class="hl">' + T(overrides + ' custom', overrides + ' 件自定义') + '</span>' : '') + '</div></div>'
-      + '<div class="pr-scale' + (rule.x != null ? ' chg' : '') + '"><span>' + T('Weight', '重量') + '</span>' + stepper('cx', (rule.x != null ? rule.x : st.itemWeight).toFixed(2), 'x') + (rule.x != null ? '<a data-act="clear-cx">' + T('Reset', '重置') + '</a>' : '') + '</div></div>'
-      + '<div class="pr-ce-sz"><label>' + T(ui.sub == null ? 'Category size' : 'Group size', ui.sub == null ? '类别占格' : '分组占格') + '</label>' + sizePicker(rule, 'cat-size') + '</div>'
-      + '<div class="pr-ce-f"><input class="q pr-iq" placeholder="' + T('Search ', '搜索') + catTitle().replace(/&rsaquo;/, '>') + '" value="' + esc(ui.iq) + '"><span>' + T('Click an item to change its size or weight.', '点击物品可修改它的占格或重量。') + '</span></div>'
-      + '<div class="pr-tiles">' + (tiles || '<div class="gv-empty">' + T('Nothing matches.', '没有匹配项。') + '</div>') + more + '</div>';
+    return '<div class="pr-ce-h"><div><div class="pr-ed-t">' + catTitle() + '</div><div class="pr-ed-s">' + counted('{0} item: {1}', '{0} items: {1}', list.length, counts) + (overrides ? ' &middot; <span class="hl">' + tr('{0} custom', overrides) + '</span>' : '') + '</div></div>'
+      + '<div class="pr-scale' + (rule.x != null ? ' chg' : '') + '"><span>' + tr('Weight') + '</span>' + stepper('cx', (rule.x != null ? rule.x : st.itemWeight).toFixed(2), 'x') + (rule.x != null ? '<a data-act="clear-cx">' + tr('Reset') + '</a>' : '') + '</div></div>'
+      + '<div class="pr-ce-sz"><label>' + (ui.sub == null ? tr('Size for the whole category') : tr('Size for the whole group')) + '</label>' + sizePicker(rule, 'cat-size') + '</div>'
+      + '<div class="pr-ce-f"><input class="q pr-iq" placeholder="' + tr('Search {0}', catTitle().replace(/&rsaquo;/, '>')) + '" value="' + esc(ui.iq) + '"><span>' + tr('Click an item to change its size or weight.') + '</span></div>'
+      + '<div class="pr-tiles">' + (tiles || '<div class="gv-empty">' + tr('Nothing matches.') + '</div>') + more + '</div>';
   }
 
   function itemTile(it) {
@@ -984,7 +1010,7 @@
     const g = gramsOf(it);
     const cell = 30;
     const isChanged = s.w !== it.w || s.h !== it.h;
-    const mark = st.items.ids[it.id] ? '<span class="pr-own" title="' + T('Custom', '自定义') + '">&#9679;</span>' : '';
+    const mark = st.items.ids[it.id] ? '<span class="pr-own" title="' + tr('Custom') + '">&#9679;</span>' : '';
 
     return '<div class="pr-tile' + (ui.item === it.id ? ' sel' : '') + '" data-item="' + it.id + '"><div class="pr-fp" style="width:' + s.w * cell + 'px;height:' + s.h * cell + 'px;background-size:' + cell + 'px ' + cell + 'px">' + img(it.icon) + '</div>'
       + '<div class="pr-tile-t"><div class="nm">' + mark + esc(itemName(it)) + '</div><div class="mt"><span class="' + (isChanged ? 'hl' : '') + '">' + (isChanged ? '<s>' + it.w + 'x' + it.h + '</s> ' : '') + s.w + 'x' + s.h + '</span><span' + (g.g !== it.g ? ' class="hl"' : '') + '>' + kg(g.g) + ' kg</span></div></div></div>';
@@ -1010,22 +1036,23 @@
     const holds = backpackHolds(it);
     const cat = st.items.cats[it.cat];
     const sub = it.cat === 1 ? st.items.subs[it.sub] : null;
-    const catName = T(catNames(it.cat)[0], catNames(it.cat)[1]);
+    const catName = esc(itemCatName(it.cat));
     const step = (label, val, on) => '<li class="' + (on ? 'on' : val ? '' : 'off') + '"><span>' + label + '</span><b>' + (val || '-') + '</b></li>';
     const chain = '<ol class="pr-chain">'
-      + step(T('This item', '此物品'), own.size ? own.size.join('x') : '', s.from === 'item')
-      + (it.cat === 1 ? step(esc(nameOf(SUBS[it.sub] || { en: 'Other', zh: '其他' })), sub && sub.size ? sub.size.join('x') : '', s.from === 'sub') : '')
+      + step(tr('This item'), own.size ? own.size.join('x') : '', s.from === 'item')
+      + (it.cat === 1 ? step(esc(subName(it.sub)), sub && sub.size ? sub.size.join('x') : '', s.from === 'sub') : '')
       + step(catName, cat && cat.size ? cat.size.join('x') : '', s.from === 'cat')
-      + step(T('All items 1x1', '所有物品1x1'), st.items.allOne ? '1x1' : '', s.from === 'all')
-      + step(T('All items half size', '所有物品占格减半'), st.items.allHalf ? halfOf(it).w + 'x' + halfOf(it).h : '', s.from === 'half')
-      + step(T('Default', '默认'), it.w + 'x' + it.h, s.from === 'game') + '</ol>';
-    const multiplier = g.from === 'all' ? T(' (item weight multiplier applied)', '（已应用物品重量倍率）') : g.from === 'cat' || g.from === 'sub' ? T(' (category multiplier applied)', '（已应用类别倍率）') : '';
-    const holdsHtml = holds ? '<label>' + T('Fits in a level 1 backpack', '1级背包可装') + '</label><div class="pr-holds"><b>' + holds.n.toLocaleString() + '</b> ' + T('of these', '件') + '<span>' + (holds.limitedBy === 'weight' ? T('(limited by weight)', '（受重量限制）') : T('(limited by space)', '（受空间限制）')) + '</span></div>'
+      + step(tr('All items 1x1'), st.items.allOne ? '1x1' : '', s.from === 'all')
+      + step(tr('All items half size'), st.items.allHalf ? halfOf(it).w + 'x' + halfOf(it).h : '', s.from === 'half')
+      + step(tr('Default'), it.w + 'x' + it.h, s.from === 'game') + '</ol>';
+    const gameWeight = g.from === 'all' ? tr('Default {0} kg (item weight multiplier applied)', kg(it.g))
+      : g.from === 'cat' || g.from === 'sub' ? tr('Default {0} kg (category multiplier applied)', kg(it.g)) : tr('Default {0} kg', kg(it.g));
+    const holdsHtml = holds ? '<label>' + tr('Fits in a level 1 backpack') + '</label><div class="pr-holds">' + tr('<b>{0}</b> of these', holds.n.toLocaleString()) + '<span>' + (holds.limitedBy === 'weight' ? tr('(limited by weight)') : tr('(limited by space)')) + '</span></div>'
       + '<div class="pr-m-pv">' + holdsPreview(it) + '</div>' : '';
 
-    return '<div class="pr-modal"><div class="pr-mcard"><div class="pr-m-h"><div class="pr-m-icon">' + img(it.icon) + '</div><div><div class="pr-ed-t">' + esc(itemName(it)) + '</div><div class="pr-ed-s">' + catName + ' &middot; ' + T('stacks to ', '堆叠上限 ') + it.stack + ' &middot; #' + it.id + '</div></div><span class="close-btn" data-act="close-item">&#x2715;</span></div>'
-      + '<div class="pr-m-b"><div><label>' + T('Size', '占格') + '</label>' + sizePicker(own, 'item-size') + '<label>' + T('Size source', '占格来源') + '</label>' + chain + '</div>'
-      + '<div><label>' + T('Weight', '重量') + '</label><div class="pr-m-w">' + stepper('ig', kg(g.g), 'kg') + (own.g != null ? '<a data-act="clear-ig">' + T('Reset', '重置') + '</a>' : '') + '<span>' + T('Default ', '默认 ') + kg(it.g) + ' kg' + multiplier + '</span></div>'
+    return '<div class="pr-modal"><div class="pr-mcard"><div class="pr-m-h"><div class="pr-m-icon">' + img(it.icon) + '</div><div><div class="pr-ed-t">' + esc(itemName(it)) + '</div><div class="pr-ed-s">' + catName + ' &middot; ' + tr('stacks to {0}', it.stack) + ' &middot; #' + it.id + '</div></div><span class="close-btn" data-act="close-item">&#x2715;</span></div>'
+      + '<div class="pr-m-b"><div><label>' + tr('Size') + '</label>' + sizePicker(own, 'item-size') + '<label>' + tr('Size source') + '</label>' + chain + '</div>'
+      + '<div><label>' + tr('Weight') + '</label><div class="pr-m-w">' + stepper('ig', kg(g.g), 'kg') + (own.g != null ? '<a data-act="clear-ig">' + tr('Reset') + '</a>' : '') + '<span>' + gameWeight + '</span></div>'
       + holdsHtml + '</div></div></div></div>';
   }
 
@@ -1154,14 +1181,34 @@
     return false;
   }
 
-  // gridOf, categoryOf, gridsFile, matchesSearch and bindStepper are read by the tests.
-  window.__slpackrat = { data, saved, setItemWeight, gridOf, matchesSearch, bindStepper, categoryOf: id => bagById.has(id) ? bagById.get(id).cat : '', sizeOf: id => { const s = sizeOf(itemById.get(id)); return s.w + 'x' + s.h; }, stackOf: id => (itemById.get(id) || {}).stack, gridsFile: () => JSON.stringify(gridsToFile()) };
+  // gridOf, categoryOf, gridsFile, matchesSearch, bindStepper, bagNames and itemNames are read by the tests.
+  window.__slpackrat = { data, saved, setItemWeight, gridOf, matchesSearch, bindStepper, categoryOf: id => bagById.has(id) ? bagById.get(id).cat : '', sizeOf: id => { const s = sizeOf(itemById.get(id)); return s.w + 'x' + s.h; }, stackOf: id => (itemById.get(id) || {}).stack, gridsFile: () => JSON.stringify(gridsToFile()), bagNames, itemNames };
+
+  // What the tabs show for an inventory (its name, then its furniture) or an item (its name, category and kind), and what a search looks in.
+  function bagNames(id) {
+    const b = bagById.get(id);
+    if (!b) return null;
+
+    const entry = ENTRIES.find(e => e.rows.indexOf(b) >= 0);
+
+    return { shown: [nameOf(b.name), ...b.pieces.map(nameOf)], searched: entryTexts(entry).filter(Boolean) };
+  }
+
+  function itemNames(id) {
+    const it = itemById.get(id);
+
+    return it ? { shown: [itemName(it), itemCatName(it.cat), subName(it.sub)], searched: nameTexts(it).filter(Boolean) } : null;
+  }
+
+  // Mod Manager reads a tab's title in both languages, before the tab ever shows.
+  const title = en => ({ get en() { return wordIn('en', en); }, get zh() { return wordIn('zh', en); } });
+  const TITLES = { grids: title('Inventories'), items: title('Items') };
 
   if (!Array.isArray(window.__modmanagerTabs)) window.__modmanagerTabs = [];
 
   window.__modmanagerTabs.push(
-    { guid: GUID, id: 'grids', title: { en: 'Inventories', zh: '库存' }, show: (el, ctx) => show('grids', el, ctx), hide: () => hide('grids'), escape: () => escape('grids') },
-    { guid: GUID, id: 'items', title: { en: 'Items', zh: '物品' }, show: (el, ctx) => show('items', el, ctx), hide: () => hide('items'), escape: () => escape('items') });
+    { guid: GUID, id: 'grids', title: TITLES.grids, show: (el, ctx) => show('grids', el, ctx), hide: () => hide('grids'), escape: () => escape('grids') },
+    { guid: GUID, id: 'items', title: TITLES.items, show: (el, ctx) => show('items', el, ctx), hide: () => hide('items'), escape: () => escape('items') });
 
   try {
     if (window.__modmanager && typeof window.__modmanager.tabsChanged === 'function') window.__modmanager.tabsChanged();

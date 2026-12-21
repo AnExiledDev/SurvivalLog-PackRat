@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using ExiledToolkit.Game;
+using ExiledToolkit.Kit;
 using PackRat.Core;
 
 namespace PackRat.Adapters;
@@ -61,14 +63,16 @@ internal sealed class Tabs
 
     private void Load()
     {
-        var problems = new List<string>();
+        var problems = new List<FilledPhrase>();
         var grids = _settings.ReadGrids(problems);
         var items = _settings.ReadItems(problems);
+        var zh = GameLanguage.IsChinese();
 
-        foreach (var problem in problems) _log("tabs: " + problem);
+        foreach (var problem in problems) _log("tabs: " + problem.En);
 
+        _page.SendShownNames();
         _page.Call(TabsPage.DataCall(GameTables.GameBags(), GameTables.GameItems(), CarryWeight.ClampMultiplier(_settings.CarryWeightEntry.Value),
-            ItemWeight.Clamp(_settings.ItemWeightEntry.Value), grids, items, problems));
+            ItemWeight.Clamp(_settings.ItemWeightEntry.Value), grids, items, problems.Select(problem => problem.Pick(zh)).ToList()));
     }
 
     private delegate bool Normalizer(string text, out string json, out string error);
@@ -82,7 +86,7 @@ internal sealed class Tabs
         if (!normalize(text, out var json, out var error))
         {
             _log($"{name} not saved, the tab sent text that is not valid JSON: {error}");
-            _page.Call(TabsPage.SavedCall(kind, false, Texts.NotSaved(zh) + error));
+            _page.Call(TabsPage.SavedCall(kind, false, Texts.NotSaved.Say(zh, error)));
 
             return;
         }
@@ -93,13 +97,13 @@ internal sealed class Tabs
 
             File.WriteAllText(path, json);
             _log($"saved {name} ({json.Length} characters)");
-            _page.Call(TabsPage.SavedCall(kind, true, Texts.Saved(zh)));
+            _page.Call(TabsPage.SavedCall(kind, true, Texts.Saved.Pick(zh)));
             LiveApply.Request();
         }
         catch (Exception ex)
         {
             _log($"could not save {name}: {ex.Message}");
-            _page.Call(TabsPage.SavedCall(kind, false, Texts.NotSaved(zh) + ex.Message));
+            _page.Call(TabsPage.SavedCall(kind, false, Texts.NotSaved.Say(zh, ex.Message)));
         }
     }
 }

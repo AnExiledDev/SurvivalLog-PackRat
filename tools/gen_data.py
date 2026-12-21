@@ -12,7 +12,7 @@ Where each value comes from:
   cats     The text keys ConstantText_Text_ItemType<N>, one for each item category.
   subs     Config_ItemSubCategory, named by the text keys ItemSubCategory_Name_<ID>.
   bags     Config_Bag, in file order: ID, Name, Size and Burden. The rest comes from the Config_Furniture rows whose
-           BagId is the bag: their names (the first six, and how many there are), the first ICON that is set, and
+           BagId is the bag: their ids and names (the first six, and how many there are), the first ICON that is set, and
            BagAcceptCategory, the one item category the bag takes (0 when it takes any).
 """
 import json
@@ -80,7 +80,7 @@ def bag(row, used_by, text):
         "h": size[1],
         "burden": row.get("Burden", 0),
         "icon": FIXED_ICONS.get(row["ID"]) or next((icon(p["ICON"]) for p in used_by if p.get("ICON")), ""),
-        "pieces": [name(text, p["Name"], p.get("Name_Local")) for p in used_by[:PIECES_KEPT]],
+        "pieces": [dict(id=p["ID"], **name(text, p["Name"], p.get("Name_Local"))) for p in used_by[:PIECES_KEPT]],
         "npieces": len(used_by),
         "accept": next((p["BagAcceptCategory"] for p in used_by if p.get("BagAcceptCategory")), 0),
     }

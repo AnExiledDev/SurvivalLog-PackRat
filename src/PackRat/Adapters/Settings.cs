@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using BepInEx.Configuration;
+using ExiledToolkit.Kit;
 using PackRat.Core;
 
 namespace PackRat.Adapters;
@@ -53,11 +54,11 @@ internal sealed class Settings
     {
         if (IsUninstallPrep) return TableSettings.GameDefaults;
 
-        var problems = new List<string>();
+        var problems = new List<FilledPhrase>();
         var grids = ReadGrids(problems) ?? Inventories.Default;
         var items = ReadItems(problems) ?? Items.Default;
 
-        foreach (var problem in problems) _log(problem);
+        foreach (var problem in problems) _log(problem.En);
 
         return new TableSettings(
             CarryWeight.ClampMultiplier(CarryWeightEntry.Value),
@@ -70,15 +71,15 @@ internal sealed class Settings
     }
 
     /// <summary>The Inventories file, its defaults when there is none, or null (with the reason added) when it cannot be read.</summary>
-    public Inventories? ReadGrids(List<string> problems) =>
+    public Inventories? ReadGrids(List<FilledPhrase> problems) =>
         Read(GridsPath, problems, (string? text, out Inventories value, out string error) => Inventories.TryParse(text, out value, out error));
 
-    public Items? ReadItems(List<string> problems) =>
+    public Items? ReadItems(List<FilledPhrase> problems) =>
         Read(ItemsPath, problems, (string? text, out Items value, out string error) => Items.TryParse(text, out value, out error));
 
     private delegate bool Parser<T>(string? text, out T value, out string error);
 
-    private static T? Read<T>(string path, List<string> problems, Parser<T> parse) where T : class
+    private static T? Read<T>(string path, List<FilledPhrase> problems, Parser<T> parse) where T : class
     {
         string? text;
 
@@ -88,14 +89,14 @@ internal sealed class Settings
         }
         catch (Exception ex)
         {
-            problems.Add($"could not read {Path.GetFileName(path)}, its changes are left out: {ex.Message}");
+            problems.Add(Texts.CouldNotRead.With(Path.GetFileName(path), ex.Message));
 
             return null;
         }
 
         if (parse(text, out var value, out var error)) return value;
 
-        problems.Add($"{Path.GetFileName(path)} is not valid JSON, its changes are left out: {error}");
+        problems.Add(Texts.NotValidJson.With(Path.GetFileName(path), error));
 
         return null;
     }

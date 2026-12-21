@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.15
+
+- Made for Survival Log 1.2.24510. Needs Exiled's Toolkit 0.36.1 or newer.
+- With a translation pack from the Workshop, the Inventories and Items tabs show item, storage and category names in that language. The Veteran's and the Kitten's backpacks also get the character's name in brackets, so you can tell them apart.
+- The Items tab lists 20 items it was missing, such as the Husbandry Guide and the game cartridges. The Packaging category is now called Packages.
+- The message after a load that moved items has one sentence for each place they went.
+- All the mod's text is in one place now, ready for translation.
+
 ## 0.5.14
 
 - Made for Survival Log 1.2.24510.

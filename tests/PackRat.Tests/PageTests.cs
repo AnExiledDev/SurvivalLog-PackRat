@@ -143,7 +143,14 @@ public class TextsTests
         var toast = Texts.AfterLoad(Prep.Off, 3, 1, 0, zh: false);
 
         Assert.Equal("4 items no longer fit", toast?.Title);
-        Assert.Equal("3 went into the shopping bags in the living room, 1 went on the floor.", toast?.Body);
+        Assert.Equal("3 went into the shopping bags in the living room. 1 went on the floor.", toast?.Body);
+    }
+
+    [Fact]
+    public void One_item_left_in_place_is_counted_as_one()
+    {
+        Assert.Equal("1 stayed where it was.", Texts.AfterLoad(Prep.Off, 0, 0, 1, zh: false)?.Body);
+        Assert.Equal("2 stayed where they were.", Texts.AfterLoad(Prep.Off, 0, 0, 2, zh: false)?.Body);
     }
 
     [Fact]

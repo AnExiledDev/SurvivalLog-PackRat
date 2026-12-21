@@ -250,6 +250,49 @@ public class TabScriptTests
         Assert.Equal("null", page.Text("setTo[0]"));
     }
 
+    /// <summary>The tab titles come from the words the plugin sends, in whichever language Mod Manager shows.</summary>
+    [Fact]
+    public void The_tab_titles_show_in_both_languages()
+    {
+        var page = new Page();
+
+        Assert.Equal("Inventories|库存|Items|物品", page.Text("window.__modmanagerTabs.map(function (t) { return t.title.en + '|' + t.title.zh; }).join('|')"));
+    }
+
+    /// <summary>
+    /// data.js has only English and Chinese names. With a translation pack the plugin sends the pack's names, and the
+    /// tabs show and search those, falling back to English for any the pack lacks.
+    /// </summary>
+    [Fact]
+    public void With_a_translation_pack_the_tabs_show_and_search_its_names()
+    {
+        var page = new Page();
+
+        page.Run("""
+            window.__slpackratNames = { items: { 1: 'クッキー' }, bags: { 1001: '食器棚' }, furniture: { 1: '箱' }, cats: { 1: '食べ物' }, subs: { 7: 'お菓子' } };
+            window.__slpackrat.data({});
+            """);
+
+        Assert.Equal("食器棚|箱|Small Storage Rack", page.Text("window.__slpackrat.bagNames(1001).shown.slice(0, 3).join('|')"));
+        Assert.Contains("箱", page.Text("window.__slpackrat.bagNames(1001).searched.join('|')").Split('|'));
+        Assert.Equal("Backpack", page.Text("window.__slpackrat.bagNames(1).shown[0]"));
+        Assert.Equal("クッキー|食べ物|お菓子", page.Text("window.__slpackrat.itemNames(1).shown.join('|')"));
+        Assert.Equal("true", page.Text("window.__slpackrat.matchesSearch(window.__slpackrat.itemNames(1).searched, 'クッキー')"));
+        Assert.Equal("true", page.Text("window.__slpackrat.matchesSearch(window.__slpackrat.itemNames(1).searched, 'cookies')"));
+    }
+
+    /// <summary>A later pack, or going back to English, replaces the names the tabs had.</summary>
+    [Fact]
+    public void Taking_the_pack_away_brings_back_the_English_names()
+    {
+        var page = new Page();
+
+        page.Run("window.__slpackratNames = { items: { 1: 'クッキー' } }; window.__slpackrat.data({});");
+        page.Run("window.__slpackratNames = null; window.__slpackrat.data({});");
+
+        Assert.Equal("Cookies", page.Text("window.__slpackrat.itemNames(1).shown[0]"));
+    }
+
     private sealed class Page
     {
         // Timers wait until the test runs them; a cleared one is dropped, as in a browser.
@@ -273,6 +316,8 @@ public class TabScriptTests
         public Page(bool isToolkitFirst = true)
         {
             _engine.Execute(Fake);
+            _engine.Execute(Resource("ExiledToolkit.text.js"));
+            _engine.Execute(PackRat.Core.TabTexts.Words.ScriptForBoth());
             if (isToolkitFirst) LoadToolkit();
             _engine.Execute(Resource("PackRat.data.js"));
             _engine.Execute(Resource("PackRat.tab.js"));

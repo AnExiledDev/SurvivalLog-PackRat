@@ -40,7 +40,8 @@ KITTEN_BACKPACK = 1070
 OWNERS = {12: 1004, 13: 1004, 14: 1004, 15: 1004, KITTEN_BACKPACK: 1005}
 
 HEADER = ("// Names, icons, categories and groups of the game's inventories and items (game build {build}). "
-          "Made by tools/gen_data.py. Items: [id, en, zh, w, h, grams, category, subcategory, icon, stack].")
+          "Made by tools/gen_data.py. Items: [id, en, zh, w, h, grams, category, subcategory, icon, stack].\n"
+          "// text-rules: the game's names, copied from its tables. With a translation pack, ShownNames sends the pack's.")
 
 
 def main():

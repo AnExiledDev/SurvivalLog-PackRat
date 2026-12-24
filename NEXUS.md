@@ -24,6 +24,8 @@ Out of the box Pack Rat changes nothing: every setting starts at the game's valu
 [/list]
 Pack Rat writes nothing into your save and does not edit game files. Before you remove it, turn on [font=Courier New]UninstallPrep[/font] and load your save: everything goes back to the game's sizes and weights, and a message says when it is safe to remove.
 
+Works in English, Chinese, Korean, Japanese, Russian and French. Korean, Japanese, Russian and French are machine translations and need Exiled's Toolkit 0.47.0 or later. The game has no French pack, so to get French, pick it in the Toolkit's Language setting.
+
 [size=5]Known issues[/size]
 [list]
 [*]After you change the slowdown settings during a game, a slowdown that had already started can keep its old strength until it ends.[/*]
@@ -38,7 +40,7 @@ Pack Rat writes nothing into your save and does not edit game files. Before you 
 
 [size=5]Requirements[/size]
 [list]
-[*]Survival Log 1.2.24510. A game update can break it until the mod is updated.[/*]
+[*]Survival Log 1.2.24806. A game update can break it until the mod is updated.[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/12]BepInEx for Survival Log[/url]. Install it first.[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/61]Exiled's Toolkit[/url] 0.36.1 or newer. Pack Rat does not load without it. It shows Pack Rat's messages and connects the Inventories and Items tabs to the mod.[/*]
 [*]Optional: [url=https://www.nexusmods.com/survivallog/mods/73]Mod Manager[/url], for the Inventories and Items tabs and the Mods screen. Without it, change the settings in the config file.[/*]
@@ -88,6 +90,8 @@ Open source under MIT: [url=https://github.com/AnExiledDev/SurvivalLog-PackRat]g
 [/list]
 Pack Rat 不会往存档里写入任何内容，也不会修改游戏文件。移除之前，先打开 [font=Courier New]UninstallPrep[/font] 并读取存档：所有大小和重量都会恢复为游戏原值，提示可以安全移除后再移除。
 
+支持英文、中文、韩文、日文、俄文和法文。韩文、日文、俄文和法文是机器翻译，需要 Exiled's Toolkit 0.47.0 或更高版本。游戏没有法语翻译包，想用法语请在 Toolkit 的「Language」设置中选择。
+
 [size=5]已知问题[/size]
 [list]
 [*]在游戏中修改减速设置后，已经开始的减速可能要等这次减速结束后才换成新的强度。[/*]
@@ -101,7 +105,7 @@ Pack Rat 不会往存档里写入任何内容，也不会修改游戏文件。�
 
 [size=5]前置要求[/size]
 [list]
-[*]Survival Log 1.2.24510。游戏更新后模组可能暂时失效，直到模组更新为止。[/*]
+[*]Survival Log 1.2.24806。游戏更新后模组可能暂时失效，直到模组更新为止。[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/12]BepInEx for Survival Log[/url]，请先安装。[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/61]Exiled's Toolkit[/url] 0.36.1 或更新版本。没有它本模组不会加载。Pack Rat 用它显示提示，并让「库存」「物品」页面与模组相连。[/*]
 [*]可选：[url=https://www.nexusmods.com/survivallog/mods/73]Mod Manager[/url]，用于「库存」「物品」页面和「模组」界面。没装的话，请在配置文件里修改设置。[/*]

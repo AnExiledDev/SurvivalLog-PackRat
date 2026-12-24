@@ -14,7 +14,7 @@ namespace PackRat;
 public sealed class Plugin : BasePlugin
 {
     internal const string Guid = "com.dev.survivallog.packrat";
-    private const string Version = "0.5.15";
+    private const string Version = "0.5.16";
     private const string ToolkitGuid = "com.dev.survivallog.exiledtoolkit";
     private const string ToolkitVersion = ">=0.36.1";
 

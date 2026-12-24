@@ -1,0 +1,705 @@
+{
+  "format": 1,
+  "language": "ru-RU",
+  "name": "Русский",
+  "author": "Exiled",
+  "machine": true,
+  "entries": {
+    "PackRat.TabTexts.InventoriesTab": {
+      "en": "Inventories",
+      "zh": "库存",
+      "text": "Инвентари"
+    },
+    "PackRat.TabTexts.ItemsTab": {
+      "en": "Items",
+      "zh": "物品",
+      "text": "Предметы"
+    },
+    "PackRat.TabTexts.Loading": {
+      "en": "Loading the game's inventories and items...",
+      "zh": "正在读取游戏的库存和物品...",
+      "text": "Загрузка инвентарей и предметов игры..."
+    },
+    "PackRat.TabTexts.NotSavedShort": {
+      "en": "Not saved.",
+      "zh": "未保存。",
+      "text": "Не сохранено."
+    },
+    "PackRat.TabTexts.FooterNotSaved": {
+      "en": "not saved: {0}",
+      "zh": "未保存：{0}",
+      "text": "не сохранено: {0}"
+    },
+    "PackRat.TabTexts.FooterSaving": {
+      "en": "saving",
+      "zh": "正在保存",
+      "text": "сохранение"
+    },
+    "PackRat.TabTexts.FooterSaved": {
+      "en": "Saved to <b>{0}</b>. In a game, changes apply right away.",
+      "zh": "保存在 <b>{0}</b>。游戏中立即生效。",
+      "text": "Сохранено в <b>{0}</b>. Во время игры изменения действуют сразу."
+    },
+    "PackRat.TabTexts.ClickAgain": {
+      "en": "CLICK AGAIN TO RESET",
+      "zh": "再点一次以重置",
+      "text": "НАЖМИТЕ ЕЩЁ РАЗ ДЛЯ СБРОСА"
+    },
+    "PackRat.TabTexts.NothingMatches": {
+      "en": "Nothing matches.",
+      "zh": "没有匹配项。",
+      "text": "Ничего не найдено."
+    },
+    "PackRat.TabTexts.Default": {
+      "en": "Default",
+      "zh": "默认",
+      "text": "По умолчанию"
+    },
+    "PackRat.TabTexts.Custom": {
+      "en": "Custom",
+      "zh": "自定义",
+      "text": "Своё"
+    },
+    "PackRat.TabTexts.Reset": {
+      "en": "Reset",
+      "zh": "重置",
+      "text": "Сбросить"
+    },
+    "PackRat.TabTexts.Columns": {
+      "en": "Columns",
+      "zh": "列",
+      "text": "Столбцы"
+    },
+    "PackRat.TabTexts.Rows": {
+      "en": "Rows",
+      "zh": "行",
+      "text": "Строки"
+    },
+    "PackRat.TabTexts.Weight": {
+      "en": "Weight",
+      "zh": "重量",
+      "text": "Вес"
+    },
+    "PackRat.TabTexts.Changed": {
+      "en": "Changed",
+      "zh": "已改",
+      "text": "Изменённые"
+    },
+    "PackRat.TabTexts.Categories.Bags": {
+      "en": "Bags",
+      "zh": "背包",
+      "text": "Сумки"
+    },
+    "PackRat.TabTexts.Categories.Vehicles": {
+      "en": "Vehicles",
+      "zh": "载具",
+      "text": "Транспорт"
+    },
+    "PackRat.TabTexts.Categories.Small storage": {
+      "en": "Small storage",
+      "zh": "小型储物",
+      "text": "Малые хранилища"
+    },
+    "PackRat.TabTexts.Categories.Medium storage": {
+      "en": "Medium storage",
+      "zh": "中型储物",
+      "text": "Средние хранилища"
+    },
+    "PackRat.TabTexts.Categories.Large storage": {
+      "en": "Large storage",
+      "zh": "大型储物",
+      "text": "Большие хранилища"
+    },
+    "PackRat.TabTexts.Categories.Extra large storage": {
+      "en": "Extra large storage",
+      "zh": "超大型储物",
+      "text": "Очень большие хранилища"
+    },
+    "PackRat.TabTexts.Loads.Scavenging run": {
+      "en": "Scavenging run",
+      "zh": "一次普通搜刮",
+      "text": "Вылазка за добычей"
+    },
+    "PackRat.TabTexts.Loads.Food run": {
+      "en": "Food run",
+      "zh": "一次食物采购",
+      "text": "Вылазка за едой"
+    },
+    "PackRat.TabTexts.Loads.Furniture": {
+      "en": "Furniture",
+      "zh": "家具包裹",
+      "text": "Мебель"
+    },
+    "PackRat.TabTexts.Loads.Empty": {
+      "en": "Empty",
+      "zh": "空",
+      "text": "Пусто"
+    },
+    "PackRat.TabTexts.NoInventories": {
+      "en": "No inventories found.",
+      "zh": "没有找到库存。",
+      "text": "Инвентари не найдены."
+    },
+    "PackRat.TabTexts.ResetAllInventories": {
+      "en": "RESET ALL INVENTORIES",
+      "zh": "全部恢复默认",
+      "text": "СБРОСИТЬ ВСЕ ИНВЕНТАРИ"
+    },
+    "PackRat.TabTexts.SizeMultiplier": {
+      "en": "SIZE MULTIPLIER",
+      "zh": "大小倍率",
+      "text": "МНОЖИТЕЛЬ РАЗМЕРА"
+    },
+    "PackRat.TabTexts.AllInventories": {
+      "en": "All inventories",
+      "zh": "全部库存",
+      "text": "Все инвентари"
+    },
+    "PackRat.TabTexts.OwnMultiplierHint": {
+      "en": "Each category below can have its own multiplier.",
+      "zh": "下方每个类别都可以单独设置倍率。",
+      "text": "У каждой категории ниже может быть свой множитель."
+    },
+    "PackRat.TabTexts.Preview": {
+      "en": "Preview",
+      "zh": "预览",
+      "text": "Предпросмотр"
+    },
+    "PackRat.TabTexts.Search": {
+      "en": "Search",
+      "zh": "搜索",
+      "text": "Поиск"
+    },
+    "PackRat.TabTexts.All": {
+      "en": "All",
+      "zh": "全部",
+      "text": "Все"
+    },
+    "PackRat.TabTexts.Storage": {
+      "en": "Storage",
+      "zh": "储物",
+      "text": "Хранилище"
+    },
+    "PackRat.TabTexts.ChangedMark": {
+      "en": "CHANGED",
+      "zh": "已改",
+      "text": "ИЗМЕНЕНО"
+    },
+    "PackRat.TabTexts.NoLimit": {
+      "en": "No limit",
+      "zh": "无上限",
+      "text": "Без предела"
+    },
+    "PackRat.TabTexts.NoLimitShort": {
+      "en": "no limit",
+      "zh": "无上限",
+      "text": "без предела"
+    },
+    "PackRat.TabTexts.Levels.One": {
+      "en": "{0} level",
+      "zh": "{0} 级",
+      "text": "{0} уровень"
+    },
+    "PackRat.TabTexts.Levels.Many": {
+      "en": "{0} levels",
+      "zh": "{0} 级",
+      "text": "{0} уровней",
+      "counts": {
+        "one": "{0} уровень",
+        "few": "{0} уровня",
+        "many": "{0} уровней",
+        "other": "{0} уровня"
+      }
+    },
+    "PackRat.TabTexts.Pieces.One": {
+      "en": "{0} piece",
+      "zh": "{0} 种家具",
+      "text": "{0} предмет мебели"
+    },
+    "PackRat.TabTexts.Pieces.Many": {
+      "en": "{0} pieces",
+      "zh": "{0} 种家具",
+      "text": "{0} предметов мебели",
+      "counts": {
+        "one": "{0} предмет мебели",
+        "few": "{0} предмета мебели",
+        "many": "{0} предметов мебели",
+        "other": "{0} предмета мебели"
+      }
+    },
+    "PackRat.TabTexts.AndMore": {
+      "en": "{0} and {1} more",
+      "zh": "{0} 以及另外 {1} 种",
+      "text": "{0} и ещё {1}"
+    },
+    "PackRat.TabTexts.Level": {
+      "en": "Level {0}",
+      "zh": "等级 {0}",
+      "text": "Уровень {0}"
+    },
+    "PackRat.TabTexts.CategorySize": {
+      "en": "Category size",
+      "zh": "类别大小",
+      "text": "Размер категории"
+    },
+    "PackRat.TabTexts.CategoryMultiplier": {
+      "en": "Category multiplier ({0}x)",
+      "zh": "类别倍率（{0}x）",
+      "text": "Множитель категории ({0}x)"
+    },
+    "PackRat.TabTexts.AllMultiplier": {
+      "en": "All multiplier ({0}x)",
+      "zh": "全部倍率（{0}x）",
+      "text": "Общий множитель ({0}x)"
+    },
+    "PackRat.TabTexts.UsedBy": {
+      "en": "Used by {0}",
+      "zh": "用于：{0}",
+      "text": "Используется в {0}"
+    },
+    "PackRat.TabTexts.Only": {
+      "en": "{0} only",
+      "zh": "仅限{0}",
+      "text": "только {0}"
+    },
+    "PackRat.TabTexts.ThisInventory": {
+      "en": "This inventory",
+      "zh": "此库存",
+      "text": "Этот инвентарь"
+    },
+    "PackRat.TabTexts.WeightLimit": {
+      "en": "Weight limit",
+      "zh": "负重上限",
+      "text": "Предел веса"
+    },
+    "PackRat.TabTexts.Source": {
+      "en": "Source",
+      "zh": "来源",
+      "text": "Источник"
+    },
+    "PackRat.TabTexts.Cells.One": {
+      "en": "<b>{0}</b> cell",
+      "zh": "<b>{0}</b> 格",
+      "text": "<b>{0}</b> клетка"
+    },
+    "PackRat.TabTexts.Cells.Many": {
+      "en": "<b>{0}</b> cells",
+      "zh": "<b>{0}</b> 格",
+      "text": "<b>{0}</b> клеток",
+      "counts": {
+        "one": "<b>{0}</b> клетка",
+        "few": "<b>{0}</b> клетки",
+        "many": "<b>{0}</b> клеток",
+        "other": "<b>{0}</b> клетки"
+      }
+    },
+    "PackRat.TabTexts.AsDefault": {
+      "en": "(default)",
+      "zh": "（默认）",
+      "text": "(по умолчанию)"
+    },
+    "PackRat.TabTexts.FitsAt1080": {
+      "en": "Fits on a 1080p screen",
+      "zh": "1080p 屏幕可完整显示",
+      "text": "Помещается на экране 1080p"
+    },
+    "PackRat.TabTexts.ScrollsAt1080": {
+      "en": "May need scrolling at 1080p",
+      "zh": "1080p 下可能需要滚动",
+      "text": "На 1080p может понадобиться прокрутка"
+    },
+    "PackRat.TabTexts.Auto": {
+      "en": "auto",
+      "zh": "自动",
+      "text": "авто"
+    },
+    "PackRat.TabTexts.Category": {
+      "en": "Category",
+      "zh": "类别",
+      "text": "Категория"
+    },
+    "PackRat.TabTexts.InventoryCount.One": {
+      "en": "{0} inventory",
+      "zh": "{0} 个库存",
+      "text": "{0} инвентарь"
+    },
+    "PackRat.TabTexts.InventoryCount.Many": {
+      "en": "{0} inventories",
+      "zh": "{0} 个库存",
+      "text": "{0} инвентарей",
+      "counts": {
+        "one": "{0} инвентарь",
+        "few": "{0} инвентаря",
+        "many": "{0} инвентарей",
+        "other": "{0} инвентаря"
+      }
+    },
+    "PackRat.TabTexts.Multiplier": {
+      "en": "Multiplier",
+      "zh": "倍率",
+      "text": "Множитель"
+    },
+    "PackRat.TabTexts.GameSize": {
+      "en": "default {0}",
+      "zh": "默认 {0}",
+      "text": "по умолчанию {0}"
+    },
+    "PackRat.TabTexts.EmptyLoad": {
+      "en": "Empty.",
+      "zh": "空。",
+      "text": "Пусто."
+    },
+    "PackRat.TabTexts.DontFit.One": {
+      "en": "{0} of {1} items doesn't fit.",
+      "zh": "{1} 件物品中有 {0} 件放不下。",
+      "text": "Не помещается {0} из {1} предметов."
+    },
+    "PackRat.TabTexts.DontFit.Many": {
+      "en": "{0} of {1} items don't fit.",
+      "zh": "{1} 件物品中有 {0} 件放不下。",
+      "text": "Не помещаются {0} из {1} предметов.",
+      "counts": {
+        "one": "Не помещается {0} из {1} предметов.",
+        "few": "Не помещаются {0} из {1} предметов.",
+        "many": "Не помещаются {0} из {1} предметов.",
+        "other": "Не помещается {0} из {1} предметов."
+      }
+    },
+    "PackRat.TabTexts.InShoppingBags": {
+      "en": "In a game, they go into the shopping bags in the living room.",
+      "zh": "游戏中会装进客厅的购物袋。",
+      "text": "В игре они попадут в пакеты с покупками в гостиной."
+    },
+    "PackRat.TabTexts.AllFit.One": {
+      "en": "{0} item fits.",
+      "zh": "{0} 件物品放得下。",
+      "text": "{0} предмет помещается."
+    },
+    "PackRat.TabTexts.AllFit.Many": {
+      "en": "All {0} items fit.",
+      "zh": "{0} 件物品全部放得下。",
+      "text": "Помещаются все {0} предметов.",
+      "counts": {
+        "one": "Помещается всё: {0} предмет.",
+        "few": "Помещаются все {0} предмета.",
+        "many": "Помещаются все {0} предметов.",
+        "other": "Помещается всё: {0} предмета."
+      }
+    },
+    "PackRat.TabTexts.CellsFree.One": {
+      "en": "{0} cell free.",
+      "zh": "剩余 {0} 格。",
+      "text": "Свободна {0} клетка."
+    },
+    "PackRat.TabTexts.CellsFree.Many": {
+      "en": "{0} cells free.",
+      "zh": "剩余 {0} 格。",
+      "text": "Свободно {0} клеток.",
+      "counts": {
+        "one": "Свободна {0} клетка.",
+        "few": "Свободны {0} клетки.",
+        "many": "Свободно {0} клеток.",
+        "other": "Свободно {0} клетки."
+      }
+    },
+    "PackRat.TabTexts.ResetAllItems": {
+      "en": "RESET ALL ITEMS",
+      "zh": "全部物品恢复默认",
+      "text": "СБРОСИТЬ ВСЕ ПРЕДМЕТЫ"
+    },
+    "PackRat.TabTexts.AllOneByOne": {
+      "en": "All items 1x1",
+      "zh": "所有物品1x1",
+      "text": "Все предметы 1x1"
+    },
+    "PackRat.TabTexts.AllHalf": {
+      "en": "All items half size",
+      "zh": "所有物品占格减半",
+      "text": "Все предметы вдвое меньше"
+    },
+    "PackRat.TabTexts.OverrideHint": {
+      "en": "Category and item settings below override these.",
+      "zh": "下方的类别和物品设置会覆盖这两项。",
+      "text": "Настройки категорий и предметов ниже важнее этих."
+    },
+    "PackRat.TabTexts.ItemWeight": {
+      "en": "Item weight",
+      "zh": "物品重量",
+      "text": "Вес предметов"
+    },
+    "PackRat.TabTexts.ItemSizes.One": {
+      "en": "Item sizes ({0} item)",
+      "zh": "物品占格（共 {0} 件）",
+      "text": "Размеры предметов ({0} предмет)"
+    },
+    "PackRat.TabTexts.ItemSizes.Many": {
+      "en": "Item sizes ({0} items)",
+      "zh": "物品占格（共 {0} 件）",
+      "text": "Размеры предметов ({0} предметов)",
+      "counts": {
+        "one": "Размеры предметов ({0} предмет)",
+        "few": "Размеры предметов ({0} предмета)",
+        "many": "Размеры предметов ({0} предметов)",
+        "other": "Размеры предметов ({0} предмета)"
+      }
+    },
+    "PackRat.TabTexts.CategoryNumber": {
+      "en": "Category {0}",
+      "zh": "类别 {0}",
+      "text": "Категория {0}"
+    },
+    "PackRat.TabTexts.Other": {
+      "en": "Other",
+      "zh": "其他",
+      "text": "Другое"
+    },
+    "PackRat.TabTexts.ShowMore": {
+      "en": "Show more ({0} left)",
+      "zh": "显示更多（还有 {0} 件）",
+      "text": "Показать ещё (осталось {0})"
+    },
+    "PackRat.TabTexts.ItemCount.One": {
+      "en": "{0} item: {1}",
+      "zh": "{0} 件：{1}",
+      "text": "{0} предмет: {1}"
+    },
+    "PackRat.TabTexts.ItemCount.Many": {
+      "en": "{0} items: {1}",
+      "zh": "{0} 件：{1}",
+      "text": "{0} предметов: {1}",
+      "counts": {
+        "one": "{0} предмет: {1}",
+        "few": "{0} предмета: {1}",
+        "many": "{0} предметов: {1}",
+        "other": "{0} предмета: {1}"
+      }
+    },
+    "PackRat.TabTexts.CustomCount": {
+      "en": "{0} custom",
+      "zh": "{0} 件自定义",
+      "text": "своих: {0}"
+    },
+    "PackRat.TabTexts.CategoryItemSize": {
+      "en": "Size for the whole category",
+      "zh": "类别占格",
+      "text": "Размер для всей категории"
+    },
+    "PackRat.TabTexts.GroupItemSize": {
+      "en": "Size for the whole group",
+      "zh": "分组占格",
+      "text": "Размер для всей группы"
+    },
+    "PackRat.TabTexts.SearchIn": {
+      "en": "Search {0}",
+      "zh": "搜索{0}",
+      "text": "Поиск: {0}"
+    },
+    "PackRat.TabTexts.ClickAnItem": {
+      "en": "Click an item to change its size or weight.",
+      "zh": "点击物品可修改它的占格或重量。",
+      "text": "Нажмите на предмет, чтобы изменить его размер или вес."
+    },
+    "PackRat.TabTexts.ThisItem": {
+      "en": "This item",
+      "zh": "此物品",
+      "text": "Этот предмет"
+    },
+    "PackRat.TabTexts.GameWeight": {
+      "en": "Default {0} kg",
+      "zh": "默认 {0} kg",
+      "text": "По умолчанию {0} кг"
+    },
+    "PackRat.TabTexts.GameWeightTimesAll": {
+      "en": "Default {0} kg (item weight multiplier applied)",
+      "zh": "默认 {0} kg（已应用物品重量倍率）",
+      "text": "По умолчанию {0} кг (с множителем веса предметов)"
+    },
+    "PackRat.TabTexts.GameWeightTimesCategory": {
+      "en": "Default {0} kg (category multiplier applied)",
+      "zh": "默认 {0} kg（已应用类别倍率）",
+      "text": "По умолчанию {0} кг (с множителем категории)"
+    },
+    "PackRat.TabTexts.FitsInBackpack": {
+      "en": "Fits in a level 1 backpack",
+      "zh": "1级背包可装",
+      "text": "Помещается в рюкзак 1 уровня"
+    },
+    "PackRat.TabTexts.OfThese": {
+      "en": "<b>{0}</b> of these",
+      "zh": "<b>{0}</b> 件",
+      "text": "<b>{0}</b> шт."
+    },
+    "PackRat.TabTexts.ByWeight": {
+      "en": "(limited by weight)",
+      "zh": "（受重量限制）",
+      "text": "(ограничено весом)"
+    },
+    "PackRat.TabTexts.BySpace": {
+      "en": "(limited by space)",
+      "zh": "（受空间限制）",
+      "text": "(ограничено местом)"
+    },
+    "PackRat.TabTexts.StacksTo": {
+      "en": "stacks to {0}",
+      "zh": "堆叠上限 {0}",
+      "text": "в стопке до {0}"
+    },
+    "PackRat.TabTexts.Size": {
+      "en": "Size",
+      "zh": "占格",
+      "text": "Размер"
+    },
+    "PackRat.TabTexts.SizeSource": {
+      "en": "Size source",
+      "zh": "占格来源",
+      "text": "Источник размера"
+    },
+    "PackRat.Texts.Source": {
+      "en": "Pack Rat",
+      "zh": "背包达人",
+      "text": "Pack Rat"
+    },
+    "PackRat.Texts.Saved": {
+      "en": "Saved. Applies right away in a game, or when you load a save.",
+      "zh": "已保存。游戏中立即生效，否则读档时生效。",
+      "text": "Сохранено. Действует сразу во время игры или при загрузке сохранения."
+    },
+    "PackRat.Texts.NotSaved": {
+      "en": "Not saved: {0}",
+      "zh": "未保存：{0}",
+      "text": "Не сохранено: {0}"
+    },
+    "PackRat.Texts.CouldNotRead": {
+      "en": "Could not read {0}, so its changes are left out: {1}",
+      "zh": "无法读取 {0}，其中的修改未生效：{1}",
+      "text": "Не удалось прочитать {0}, поэтому изменения оттуда не применены: {1}"
+    },
+    "PackRat.Texts.NotValidJson": {
+      "en": "{0} is not valid JSON, so its changes are left out: {1}",
+      "zh": "{0} 不是有效的 JSON，其中的修改未生效：{1}",
+      "text": "{0} содержит неверный JSON, поэтому изменения оттуда не применены: {1}"
+    },
+    "PackRat.Texts.SafeToRemove": {
+      "en": "Pack Rat is safe to remove",
+      "zh": "背包达人可以安全移除了",
+      "text": "Pack Rat можно безопасно удалить"
+    },
+    "PackRat.Texts.BackToGameValues": {
+      "en": "All sizes and weights are back to the game's values.",
+      "zh": "所有大小和重量已恢复为游戏原值。",
+      "text": "Все размеры и вес снова как в игре."
+    },
+    "PackRat.Texts.SaveThenRemove": {
+      "en": "Save the game, then remove the mod.",
+      "zh": "请先存档，再移除本模组。",
+      "text": "Сохраните игру, затем удалите мод."
+    },
+    "PackRat.Texts.NotSafeYet": {
+      "en": "Pack Rat is not safe to remove yet",
+      "zh": "背包达人还不能安全移除",
+      "text": "Pack Rat пока нельзя безопасно удалить"
+    },
+    "PackRat.Texts.HomeWhenYouGoHome": {
+      "en": "Your storage at home gets the game's sizes and weights back when you go home.",
+      "zh": "家里的储物家具要等你回家后才会恢复为游戏原值。",
+      "text": "Размеры и вес в хранилищах дома станут как в игре, когда вы вернётесь домой."
+    },
+    "PackRat.Texts.SaveAtHome": {
+      "en": "Save at home, then remove the mod.",
+      "zh": "回家后存档，再移除本模组。",
+      "text": "Сохранитесь дома, затем удалите мод."
+    },
+    "PackRat.Texts.WithOwner": {
+      "en": "{0} ({1})",
+      "zh": "{0}（{1}）",
+      "text": "{0} ({1})"
+    },
+    "PackRat.Texts.NoLongerFit.One": {
+      "en": "{0} item no longer fit",
+      "zh": "{0} 件物品放不下了",
+      "text": "{0} предмет больше не помещается"
+    },
+    "PackRat.Texts.NoLongerFit.Many": {
+      "en": "{0} items no longer fit",
+      "zh": "{0} 件物品放不下了",
+      "text": "{0} предметов больше не помещаются",
+      "counts": {
+        "one": "{0} предмет больше не помещается",
+        "few": "{0} предмета больше не помещаются",
+        "many": "{0} предметов больше не помещаются",
+        "other": "{0} предмета больше не помещается"
+      }
+    },
+    "PackRat.Texts.ToShoppingBags": {
+      "en": "{0} went into the shopping bags in the living room.",
+      "zh": "{0} 件装进了客厅的购物袋。",
+      "text": "Убрано в пакеты с покупками в гостиной: {0}."
+    },
+    "PackRat.Texts.ToFloor": {
+      "en": "{0} went on the floor.",
+      "zh": "{0} 件放在了地上。",
+      "text": "Оказалось на полу: {0}."
+    },
+    "PackRat.Texts.LeftInPlace.One": {
+      "en": "{0} stayed where it was.",
+      "zh": "{0} 件留在了原来的背包里。",
+      "text": "Осталось на месте: {0}."
+    },
+    "PackRat.Texts.LeftInPlace.Many": {
+      "en": "{0} stayed where they were.",
+      "zh": "{0} 件留在了原来的背包里。",
+      "text": "Осталось на месте: {0}.",
+      "counts": {
+        "one": "Осталось на месте: {0}.",
+        "few": "Осталось на месте: {0}.",
+        "many": "Осталось на месте: {0}.",
+        "other": "Осталось на месте: {0}."
+      }
+    },
+    "PackRat.about.Name": {
+      "en": "Pack Rat",
+      "zh": "背包达人",
+      "text": "Pack Rat"
+    },
+    "PackRat.about.Description": {
+      "en": "Carry more. Bigger bags, storage and vehicles, smaller or lighter items, a higher weight limit, and your choice of how much a heavy load slows you down. Bag and item sizes are set on two tabs in Mod Manager.",
+      "zh": "多装一点。更大的背包、储物家具和载具，更小或更轻的物品，更高的负重上限，还能自己决定背得太重时减速多少。背包和物品的大小在模组管理器的两个页面里设置。",
+      "text": "Носите больше. Сумки, хранилища и транспорт вместительнее, предметы меньше или легче, предел веса выше, и вы сами решаете, насколько вас замедляет тяжёлый груз. Размеры сумок и предметов задаются на двух вкладках в Менеджере модов."
+    },
+    "PackRat.config.Screens.ScrollBars": {
+      "en": "A bag or storage too big for the screen gets a scrollbar, so the rest of the screen keeps its size. Turn it off and the whole screen shrinks until it fits instead. A very big bag can then get too small to use. Applies right away.",
+      "zh": "屏幕放不下的背包或储物会显示滚动条，界面的其他部分保持原大小。关闭后整个界面会缩小到能放下为止；很大的背包可能会缩得太小而难以使用。立即生效。",
+      "text": "Если сумка или хранилище не помещается на экране, появляется полоса прокрутки, а остальная часть экрана сохраняет свой размер. Если выключить, весь экран будет уменьшаться, пока всё не поместится. Тогда очень большая сумка может стать слишком мелкой, и пользоваться ей будет неудобно. Действует сразу."
+    },
+    "PackRat.config.Uninstall.UninstallPrep": {
+      "en": "Turn this on before you remove Pack Rat. The next time you load a save, bag sizes, item sizes, weights and the slowdown all go back to the game's, and anything that no longer fits goes into the shopping bags in the living room. When the message says Pack Rat is safe to remove, save the game, then remove the mod.",
+      "zh": "移除背包达人之前请先打开此项。下次读取存档时，背包大小、物品占格、重量和减速效果都会恢复为游戏原值，放不下的物品会装进客厅的购物袋。看到可以安全移除的提示后，先存档，再移除本模组。",
+      "text": "Включите перед удалением Pack Rat. При следующей загрузке сохранения размеры сумок и предметов, вес и замедление снова станут как в игре, а всё, что больше не помещается, попадёт в пакеты с покупками в гостиной. Когда появится сообщение, что Pack Rat можно безопасно удалить, сохраните игру, затем удалите мод."
+    },
+    "PackRat.config.Weight.CarryWeight": {
+      "en": "How many times more weight every bag, storage piece and vehicle can hold. 2 means twice the game's limit, and 1 (the default) keeps the game's limit. Anything that has no weight limit in the game still has none. The Inventories tab can set a limit for a single bag or storage piece. From 0.1 to 1000. Applies right away.",
+      "zh": "所有背包、储物家具和载具的负重上限倍数。2 表示游戏原有负重上限的两倍，1（默认）为游戏原值。原本没有负重上限的地方仍然没有上限。「库存」页面可以为单个背包或家具设置上限。范围 0.1 到 1000。立即生效。",
+      "text": "Во сколько раз больше веса вмещает каждая сумка, хранилище и транспорт. 2 означает вдвое больше предела игры, а 1 (по умолчанию) оставляет предел игры. Там, где в игре нет предела веса, его по-прежнему не будет. На вкладке «Инвентари» можно задать предел для отдельной сумки или хранилища. От 0.1 до 1000. Действует сразу."
+    },
+    "PackRat.config.Weight.ItemWeight": {
+      "en": "How many times heavier every item is. 1 keeps the game's weights, and 0.5 makes everything half as heavy. The Items tab can set a different multiplier for a category, or a weight for one item. From 0.1 to 3. Applies right away.",
+      "zh": "每件物品的重量倍数。1 为游戏原值，0.5 让所有物品轻一半。「物品」页面可以为某个类别设置不同的倍数，或为单件物品设置重量。范围 0.1 到 3。立即生效。",
+      "text": "Во сколько раз тяжелее каждый предмет. 1 оставляет вес как в игре, а 0.5 делает всё вдвое легче. На вкладке «Предметы» можно задать другой множитель для категории или вес для одного предмета. От 0.1 до 3. Действует сразу."
+    },
+    "PackRat.config.Weight.Overweight": {
+      "en": "What happens when you carry close to your weight limit. Default: the game slows you down from 80% of the limit. Custom: you choose where the slowdown starts and how strong it is. Hard limit: there is no slowdown, but you can't pick up more once you reach the limit. Applies right away, but a slowdown that already started may keep its old strength until it ends.",
+      "zh": "负重接近上限时的效果。「默认」(Default)：和正常游戏一样，负重达到上限的 80% 起减速。「自定义」(Custom)：自己设定从哪里开始减速以及减速多少。「硬上限」(Hard limit)：不减速，只是达到上限后无法再拾取。立即生效，但如果已经在减速，可能要等这次减速结束后才换成新的强度。",
+      "text": "Что происходит, когда вы несёте груз, близкий к пределу веса. Default: игра замедляет вас начиная с 80% предела. Custom: вы сами выбираете, когда начинается замедление и насколько оно сильное. Hard limit: замедления нет, но при достижении предела больше ничего нельзя подобрать. Действует сразу, но уже начавшееся замедление может сохранить прежнюю силу, пока не закончится."
+    },
+    "PackRat.config.Weight.SlowFrom": {
+      "en": "With Overweight set to Custom: the slowdown starts at this percent of your weight limit. 100 means only at the limit. From 10 to 100.",
+      "zh": "当「Overweight」为「自定义」时：负重达到上限的这个百分比时开始减速。100 表示到达上限才减速。范围 10 到 100。",
+      "text": "Когда для Overweight выбрано Custom: замедление начинается с этого процента от предела веса. 100 означает только на самом пределе. От 10 до 100."
+    },
+    "PackRat.config.Weight.SlowBy": {
+      "en": "With Overweight set to Custom: how much slower you move once the slowdown starts, in percent. 0 means no slowdown. From 0 to 90.",
+      "zh": "当「Overweight」为「自定义」时：开始减速后移动速度降低的百分比。0 表示不减速。范围 0 到 90。",
+      "text": "Когда для Overweight выбрано Custom: на сколько процентов медленнее вы двигаетесь, когда началось замедление. 0 означает без замедления. От 0 до 90."
+    }
+  }
+}

@@ -1,0 +1,683 @@
+{
+  "format": 1,
+  "language": "fr-FR",
+  "name": "Français",
+  "author": "Exiled",
+  "machine": true,
+  "entries": {
+    "PackRat.TabTexts.InventoriesTab": {
+      "en": "Inventories",
+      "zh": "库存",
+      "text": "Inventaires"
+    },
+    "PackRat.TabTexts.ItemsTab": {
+      "en": "Items",
+      "zh": "物品",
+      "text": "Objets"
+    },
+    "PackRat.TabTexts.Loading": {
+      "en": "Loading the game's inventories and items...",
+      "zh": "正在读取游戏的库存和物品...",
+      "text": "Chargement des inventaires et des objets du jeu..."
+    },
+    "PackRat.TabTexts.NotSavedShort": {
+      "en": "Not saved.",
+      "zh": "未保存。",
+      "text": "Non enregistré."
+    },
+    "PackRat.TabTexts.FooterNotSaved": {
+      "en": "not saved: {0}",
+      "zh": "未保存：{0}",
+      "text": "non enregistré : {0}"
+    },
+    "PackRat.TabTexts.FooterSaving": {
+      "en": "saving",
+      "zh": "正在保存",
+      "text": "enregistrement"
+    },
+    "PackRat.TabTexts.FooterSaved": {
+      "en": "Saved to <b>{0}</b>. In a game, changes apply right away.",
+      "zh": "保存在 <b>{0}</b>。游戏中立即生效。",
+      "text": "Enregistré dans <b>{0}</b>. En jeu, les changements s'appliquent tout de suite."
+    },
+    "PackRat.TabTexts.ClickAgain": {
+      "en": "CLICK AGAIN TO RESET",
+      "zh": "再点一次以重置",
+      "text": "RECLIQUEZ POUR RÉINITIALISER"
+    },
+    "PackRat.TabTexts.NothingMatches": {
+      "en": "Nothing matches.",
+      "zh": "没有匹配项。",
+      "text": "Aucun résultat."
+    },
+    "PackRat.TabTexts.Default": {
+      "en": "Default",
+      "zh": "默认",
+      "text": "Par défaut"
+    },
+    "PackRat.TabTexts.Custom": {
+      "en": "Custom",
+      "zh": "自定义",
+      "text": "Personnalisé"
+    },
+    "PackRat.TabTexts.Reset": {
+      "en": "Reset",
+      "zh": "重置",
+      "text": "Réinitialiser"
+    },
+    "PackRat.TabTexts.Columns": {
+      "en": "Columns",
+      "zh": "列",
+      "text": "Colonnes"
+    },
+    "PackRat.TabTexts.Rows": {
+      "en": "Rows",
+      "zh": "行",
+      "text": "Lignes"
+    },
+    "PackRat.TabTexts.Weight": {
+      "en": "Weight",
+      "zh": "重量",
+      "text": "Poids"
+    },
+    "PackRat.TabTexts.Changed": {
+      "en": "Changed",
+      "zh": "已改",
+      "text": "Modifiés"
+    },
+    "PackRat.TabTexts.Categories.Bags": {
+      "en": "Bags",
+      "zh": "背包",
+      "text": "Sacs"
+    },
+    "PackRat.TabTexts.Categories.Vehicles": {
+      "en": "Vehicles",
+      "zh": "载具",
+      "text": "Véhicules"
+    },
+    "PackRat.TabTexts.Categories.Small storage": {
+      "en": "Small storage",
+      "zh": "小型储物",
+      "text": "Petits rangements"
+    },
+    "PackRat.TabTexts.Categories.Medium storage": {
+      "en": "Medium storage",
+      "zh": "中型储物",
+      "text": "Rangements moyens"
+    },
+    "PackRat.TabTexts.Categories.Large storage": {
+      "en": "Large storage",
+      "zh": "大型储物",
+      "text": "Grands rangements"
+    },
+    "PackRat.TabTexts.Categories.Extra large storage": {
+      "en": "Extra large storage",
+      "zh": "超大型储物",
+      "text": "Très grands rangements"
+    },
+    "PackRat.TabTexts.Loads.Scavenging run": {
+      "en": "Scavenging run",
+      "zh": "一次普通搜刮",
+      "text": "Sortie butin"
+    },
+    "PackRat.TabTexts.Loads.Food run": {
+      "en": "Food run",
+      "zh": "一次食物采购",
+      "text": "Sortie nourriture"
+    },
+    "PackRat.TabTexts.Loads.Furniture": {
+      "en": "Furniture",
+      "zh": "家具包裹",
+      "text": "Meubles"
+    },
+    "PackRat.TabTexts.Loads.Empty": {
+      "en": "Empty",
+      "zh": "空",
+      "text": "Vide"
+    },
+    "PackRat.TabTexts.NoInventories": {
+      "en": "No inventories found.",
+      "zh": "没有找到库存。",
+      "text": "Aucun inventaire trouvé."
+    },
+    "PackRat.TabTexts.ResetAllInventories": {
+      "en": "RESET ALL INVENTORIES",
+      "zh": "全部恢复默认",
+      "text": "RÉINITIALISER TOUS LES INVENTAIRES"
+    },
+    "PackRat.TabTexts.SizeMultiplier": {
+      "en": "SIZE MULTIPLIER",
+      "zh": "大小倍率",
+      "text": "MULTIPLICATEUR DE TAILLE"
+    },
+    "PackRat.TabTexts.AllInventories": {
+      "en": "All inventories",
+      "zh": "全部库存",
+      "text": "Tous les inventaires"
+    },
+    "PackRat.TabTexts.OwnMultiplierHint": {
+      "en": "Each category below can have its own multiplier.",
+      "zh": "下方每个类别都可以单独设置倍率。",
+      "text": "Chaque catégorie ci-dessous peut avoir son propre multiplicateur."
+    },
+    "PackRat.TabTexts.Preview": {
+      "en": "Preview",
+      "zh": "预览",
+      "text": "Aperçu"
+    },
+    "PackRat.TabTexts.Search": {
+      "en": "Search",
+      "zh": "搜索",
+      "text": "Rechercher"
+    },
+    "PackRat.TabTexts.All": {
+      "en": "All",
+      "zh": "全部",
+      "text": "Tous"
+    },
+    "PackRat.TabTexts.Storage": {
+      "en": "Storage",
+      "zh": "储物",
+      "text": "Rangement"
+    },
+    "PackRat.TabTexts.ChangedMark": {
+      "en": "CHANGED",
+      "zh": "已改",
+      "text": "MODIFIÉES"
+    },
+    "PackRat.TabTexts.NoLimit": {
+      "en": "No limit",
+      "zh": "无上限",
+      "text": "Sans limite"
+    },
+    "PackRat.TabTexts.NoLimitShort": {
+      "en": "no limit",
+      "zh": "无上限",
+      "text": "sans limite"
+    },
+    "PackRat.TabTexts.Levels.One": {
+      "en": "{0} level",
+      "zh": "{0} 级",
+      "text": "{0} niveau"
+    },
+    "PackRat.TabTexts.Levels.Many": {
+      "en": "{0} levels",
+      "zh": "{0} 级",
+      "text": "{0} niveaux",
+      "counts": {
+        "one": "{0} niveau",
+        "other": "{0} niveaux"
+      }
+    },
+    "PackRat.TabTexts.Pieces.One": {
+      "en": "{0} piece",
+      "zh": "{0} 种家具",
+      "text": "{0} meuble"
+    },
+    "PackRat.TabTexts.Pieces.Many": {
+      "en": "{0} pieces",
+      "zh": "{0} 种家具",
+      "text": "{0} meubles",
+      "counts": {
+        "one": "{0} meuble",
+        "other": "{0} meubles"
+      }
+    },
+    "PackRat.TabTexts.AndMore": {
+      "en": "{0} and {1} more",
+      "zh": "{0} 以及另外 {1} 种",
+      "text": "{0} et {1} de plus"
+    },
+    "PackRat.TabTexts.Level": {
+      "en": "Level {0}",
+      "zh": "等级 {0}",
+      "text": "Niveau {0}"
+    },
+    "PackRat.TabTexts.CategorySize": {
+      "en": "Category size",
+      "zh": "类别大小",
+      "text": "Taille de la catégorie"
+    },
+    "PackRat.TabTexts.CategoryMultiplier": {
+      "en": "Category multiplier ({0}x)",
+      "zh": "类别倍率（{0}x）",
+      "text": "Multiplicateur de catégorie ({0}x)"
+    },
+    "PackRat.TabTexts.AllMultiplier": {
+      "en": "All multiplier ({0}x)",
+      "zh": "全部倍率（{0}x）",
+      "text": "Multiplicateur global ({0}x)"
+    },
+    "PackRat.TabTexts.UsedBy": {
+      "en": "Used by {0}",
+      "zh": "用于：{0}",
+      "text": "Utilisé par {0}"
+    },
+    "PackRat.TabTexts.Only": {
+      "en": "{0} only",
+      "zh": "仅限{0}",
+      "text": "{0} uniquement"
+    },
+    "PackRat.TabTexts.ThisInventory": {
+      "en": "This inventory",
+      "zh": "此库存",
+      "text": "Cet inventaire"
+    },
+    "PackRat.TabTexts.WeightLimit": {
+      "en": "Weight limit",
+      "zh": "负重上限",
+      "text": "Limite de poids"
+    },
+    "PackRat.TabTexts.Source": {
+      "en": "Source",
+      "zh": "来源",
+      "text": "Origine"
+    },
+    "PackRat.TabTexts.Cells.One": {
+      "en": "<b>{0}</b> cell",
+      "zh": "<b>{0}</b> 格",
+      "text": "<b>{0}</b> case"
+    },
+    "PackRat.TabTexts.Cells.Many": {
+      "en": "<b>{0}</b> cells",
+      "zh": "<b>{0}</b> 格",
+      "text": "<b>{0}</b> cases",
+      "counts": {
+        "one": "<b>{0}</b> case",
+        "other": "<b>{0}</b> cases"
+      }
+    },
+    "PackRat.TabTexts.AsDefault": {
+      "en": "(default)",
+      "zh": "（默认）",
+      "text": "(par défaut)"
+    },
+    "PackRat.TabTexts.FitsAt1080": {
+      "en": "Fits on a 1080p screen",
+      "zh": "1080p 屏幕可完整显示",
+      "text": "Tient sur un écran 1080p"
+    },
+    "PackRat.TabTexts.ScrollsAt1080": {
+      "en": "May need scrolling at 1080p",
+      "zh": "1080p 下可能需要滚动",
+      "text": "Défilement parfois nécessaire en 1080p"
+    },
+    "PackRat.TabTexts.Auto": {
+      "en": "auto",
+      "zh": "自动",
+      "text": "auto"
+    },
+    "PackRat.TabTexts.Category": {
+      "en": "Category",
+      "zh": "类别",
+      "text": "Catégorie"
+    },
+    "PackRat.TabTexts.InventoryCount.One": {
+      "en": "{0} inventory",
+      "zh": "{0} 个库存",
+      "text": "{0} inventaire"
+    },
+    "PackRat.TabTexts.InventoryCount.Many": {
+      "en": "{0} inventories",
+      "zh": "{0} 个库存",
+      "text": "{0} inventaires",
+      "counts": {
+        "one": "{0} inventaire",
+        "other": "{0} inventaires"
+      }
+    },
+    "PackRat.TabTexts.Multiplier": {
+      "en": "Multiplier",
+      "zh": "倍率",
+      "text": "Multiplicateur"
+    },
+    "PackRat.TabTexts.GameSize": {
+      "en": "default {0}",
+      "zh": "默认 {0}",
+      "text": "{0} par défaut"
+    },
+    "PackRat.TabTexts.EmptyLoad": {
+      "en": "Empty.",
+      "zh": "空。",
+      "text": "Vide."
+    },
+    "PackRat.TabTexts.DontFit.One": {
+      "en": "{0} of {1} items doesn't fit.",
+      "zh": "{1} 件物品中有 {0} 件放不下。",
+      "text": "{0} objet sur {1} ne rentre pas."
+    },
+    "PackRat.TabTexts.DontFit.Many": {
+      "en": "{0} of {1} items don't fit.",
+      "zh": "{1} 件物品中有 {0} 件放不下。",
+      "text": "{0} objets sur {1} ne rentrent pas.",
+      "counts": {
+        "one": "{0} objet sur {1} ne rentre pas.",
+        "other": "{0} objets sur {1} ne rentrent pas."
+      }
+    },
+    "PackRat.TabTexts.InShoppingBags": {
+      "en": "In a game, they go into the shopping bags in the living room.",
+      "zh": "游戏中会装进客厅的购物袋。",
+      "text": "En jeu, ils vont dans les sacs de courses du salon."
+    },
+    "PackRat.TabTexts.AllFit.One": {
+      "en": "{0} item fits.",
+      "zh": "{0} 件物品放得下。",
+      "text": "{0} objet rentre."
+    },
+    "PackRat.TabTexts.AllFit.Many": {
+      "en": "All {0} items fit.",
+      "zh": "{0} 件物品全部放得下。",
+      "text": "Les {0} objets rentrent tous.",
+      "counts": {
+        "one": "{0} objet rentre.",
+        "other": "Les {0} objets rentrent tous."
+      }
+    },
+    "PackRat.TabTexts.CellsFree.One": {
+      "en": "{0} cell free.",
+      "zh": "剩余 {0} 格。",
+      "text": "{0} case libre."
+    },
+    "PackRat.TabTexts.CellsFree.Many": {
+      "en": "{0} cells free.",
+      "zh": "剩余 {0} 格。",
+      "text": "{0} cases libres.",
+      "counts": {
+        "one": "{0} case libre.",
+        "other": "{0} cases libres."
+      }
+    },
+    "PackRat.TabTexts.ResetAllItems": {
+      "en": "RESET ALL ITEMS",
+      "zh": "全部物品恢复默认",
+      "text": "RÉINITIALISER TOUS LES OBJETS"
+    },
+    "PackRat.TabTexts.AllOneByOne": {
+      "en": "All items 1x1",
+      "zh": "所有物品1x1",
+      "text": "Tous les objets en 1x1"
+    },
+    "PackRat.TabTexts.AllHalf": {
+      "en": "All items half size",
+      "zh": "所有物品占格减半",
+      "text": "Tous les objets en demi-taille"
+    },
+    "PackRat.TabTexts.OverrideHint": {
+      "en": "Category and item settings below override these.",
+      "zh": "下方的类别和物品设置会覆盖这两项。",
+      "text": "Les réglages de catégorie et d'objet ci-dessous passent avant ceux-ci."
+    },
+    "PackRat.TabTexts.ItemWeight": {
+      "en": "Item weight",
+      "zh": "物品重量",
+      "text": "Poids des objets"
+    },
+    "PackRat.TabTexts.ItemSizes.One": {
+      "en": "Item sizes ({0} item)",
+      "zh": "物品占格（共 {0} 件）",
+      "text": "Tailles des objets ({0} objet)"
+    },
+    "PackRat.TabTexts.ItemSizes.Many": {
+      "en": "Item sizes ({0} items)",
+      "zh": "物品占格（共 {0} 件）",
+      "text": "Tailles des objets ({0} objets)",
+      "counts": {
+        "one": "Tailles des objets ({0} objet)",
+        "other": "Tailles des objets ({0} objets)"
+      }
+    },
+    "PackRat.TabTexts.CategoryNumber": {
+      "en": "Category {0}",
+      "zh": "类别 {0}",
+      "text": "Catégorie {0}"
+    },
+    "PackRat.TabTexts.Other": {
+      "en": "Other",
+      "zh": "其他",
+      "text": "Autre"
+    },
+    "PackRat.TabTexts.ShowMore": {
+      "en": "Show more ({0} left)",
+      "zh": "显示更多（还有 {0} 件）",
+      "text": "Afficher plus (reste {0})"
+    },
+    "PackRat.TabTexts.ItemCount.One": {
+      "en": "{0} item: {1}",
+      "zh": "{0} 件：{1}",
+      "text": "{0} objet : {1}"
+    },
+    "PackRat.TabTexts.ItemCount.Many": {
+      "en": "{0} items: {1}",
+      "zh": "{0} 件：{1}",
+      "text": "{0} objets : {1}",
+      "counts": {
+        "one": "{0} objet : {1}",
+        "other": "{0} objets : {1}"
+      }
+    },
+    "PackRat.TabTexts.CustomCount": {
+      "en": "{0} custom",
+      "zh": "{0} 件自定义",
+      "text": "personnalisés : {0}"
+    },
+    "PackRat.TabTexts.CategoryItemSize": {
+      "en": "Size for the whole category",
+      "zh": "类别占格",
+      "text": "Taille pour toute la catégorie"
+    },
+    "PackRat.TabTexts.GroupItemSize": {
+      "en": "Size for the whole group",
+      "zh": "分组占格",
+      "text": "Taille pour tout le groupe"
+    },
+    "PackRat.TabTexts.SearchIn": {
+      "en": "Search {0}",
+      "zh": "搜索{0}",
+      "text": "Rechercher dans {0}"
+    },
+    "PackRat.TabTexts.ClickAnItem": {
+      "en": "Click an item to change its size or weight.",
+      "zh": "点击物品可修改它的占格或重量。",
+      "text": "Cliquez sur un objet pour changer sa taille ou son poids."
+    },
+    "PackRat.TabTexts.ThisItem": {
+      "en": "This item",
+      "zh": "此物品",
+      "text": "Cet objet"
+    },
+    "PackRat.TabTexts.GameWeight": {
+      "en": "Default {0} kg",
+      "zh": "默认 {0} kg",
+      "text": "Par défaut {0} kg"
+    },
+    "PackRat.TabTexts.GameWeightTimesAll": {
+      "en": "Default {0} kg (item weight multiplier applied)",
+      "zh": "默认 {0} kg（已应用物品重量倍率）",
+      "text": "Par défaut {0} kg (multiplicateur de poids des objets appliqué)"
+    },
+    "PackRat.TabTexts.GameWeightTimesCategory": {
+      "en": "Default {0} kg (category multiplier applied)",
+      "zh": "默认 {0} kg（已应用类别倍率）",
+      "text": "Par défaut {0} kg (multiplicateur de catégorie appliqué)"
+    },
+    "PackRat.TabTexts.FitsInBackpack": {
+      "en": "Fits in a level 1 backpack",
+      "zh": "1级背包可装",
+      "text": "Tient dans un sac à dos de niveau 1"
+    },
+    "PackRat.TabTexts.OfThese": {
+      "en": "<b>{0}</b> of these",
+      "zh": "<b>{0}</b> 件",
+      "text": "<b>{0}</b> de cet objet"
+    },
+    "PackRat.TabTexts.ByWeight": {
+      "en": "(limited by weight)",
+      "zh": "（受重量限制）",
+      "text": "(limité par le poids)"
+    },
+    "PackRat.TabTexts.BySpace": {
+      "en": "(limited by space)",
+      "zh": "（受空间限制）",
+      "text": "(limité par la place)"
+    },
+    "PackRat.TabTexts.StacksTo": {
+      "en": "stacks to {0}",
+      "zh": "堆叠上限 {0}",
+      "text": "pile de {0} max"
+    },
+    "PackRat.TabTexts.Size": {
+      "en": "Size",
+      "zh": "占格",
+      "text": "Taille"
+    },
+    "PackRat.TabTexts.SizeSource": {
+      "en": "Size source",
+      "zh": "占格来源",
+      "text": "Origine de la taille"
+    },
+    "PackRat.Texts.Source": {
+      "en": "Pack Rat",
+      "zh": "背包达人",
+      "text": "Pack Rat"
+    },
+    "PackRat.Texts.Saved": {
+      "en": "Saved. Applies right away in a game, or when you load a save.",
+      "zh": "已保存。游戏中立即生效，否则读档时生效。",
+      "text": "Enregistré. S'applique tout de suite en jeu, ou au chargement d'une sauvegarde."
+    },
+    "PackRat.Texts.NotSaved": {
+      "en": "Not saved: {0}",
+      "zh": "未保存：{0}",
+      "text": "Non enregistré : {0}"
+    },
+    "PackRat.Texts.CouldNotRead": {
+      "en": "Could not read {0}, so its changes are left out: {1}",
+      "zh": "无法读取 {0}，其中的修改未生效：{1}",
+      "text": "Impossible de lire {0}, ses changements sont donc ignorés : {1}"
+    },
+    "PackRat.Texts.NotValidJson": {
+      "en": "{0} is not valid JSON, so its changes are left out: {1}",
+      "zh": "{0} 不是有效的 JSON，其中的修改未生效：{1}",
+      "text": "{0} n'est pas un JSON valide, ses changements sont donc ignorés : {1}"
+    },
+    "PackRat.Texts.SafeToRemove": {
+      "en": "Pack Rat is safe to remove",
+      "zh": "背包达人可以安全移除了",
+      "text": "Pack Rat peut être retiré sans risque"
+    },
+    "PackRat.Texts.BackToGameValues": {
+      "en": "All sizes and weights are back to the game's values.",
+      "zh": "所有大小和重量已恢复为游戏原值。",
+      "text": "Toutes les tailles et tous les poids sont revenus aux valeurs du jeu."
+    },
+    "PackRat.Texts.SaveThenRemove": {
+      "en": "Save the game, then remove the mod.",
+      "zh": "请先存档，再移除本模组。",
+      "text": "Sauvegardez la partie, puis retirez le mod."
+    },
+    "PackRat.Texts.NotSafeYet": {
+      "en": "Pack Rat is not safe to remove yet",
+      "zh": "背包达人还不能安全移除",
+      "text": "Pack Rat ne peut pas encore être retiré sans risque"
+    },
+    "PackRat.Texts.HomeWhenYouGoHome": {
+      "en": "Your storage at home gets the game's sizes and weights back when you go home.",
+      "zh": "家里的储物家具要等你回家后才会恢复为游戏原值。",
+      "text": "Vos rangements à la maison retrouveront les tailles et les poids du jeu quand vous rentrerez."
+    },
+    "PackRat.Texts.SaveAtHome": {
+      "en": "Save at home, then remove the mod.",
+      "zh": "回家后存档，再移除本模组。",
+      "text": "Sauvegardez à la maison, puis retirez le mod."
+    },
+    "PackRat.Texts.WithOwner": {
+      "en": "{0} ({1})",
+      "zh": "{0}（{1}）",
+      "text": "{0} ({1})"
+    },
+    "PackRat.Texts.NoLongerFit.One": {
+      "en": "{0} item no longer fit",
+      "zh": "{0} 件物品放不下了",
+      "text": "{0} objet ne rentre plus"
+    },
+    "PackRat.Texts.NoLongerFit.Many": {
+      "en": "{0} items no longer fit",
+      "zh": "{0} 件物品放不下了",
+      "text": "{0} objets ne rentrent plus",
+      "counts": {
+        "one": "{0} objet ne rentre plus",
+        "other": "{0} objets ne rentrent plus"
+      }
+    },
+    "PackRat.Texts.ToShoppingBags": {
+      "en": "{0} went into the shopping bags in the living room.",
+      "zh": "{0} 件装进了客厅的购物袋。",
+      "text": "Dans les sacs de courses du salon : {0}."
+    },
+    "PackRat.Texts.ToFloor": {
+      "en": "{0} went on the floor.",
+      "zh": "{0} 件放在了地上。",
+      "text": "Au sol : {0}."
+    },
+    "PackRat.Texts.LeftInPlace.One": {
+      "en": "{0} stayed where it was.",
+      "zh": "{0} 件留在了原来的背包里。",
+      "text": "{0} est resté à sa place."
+    },
+    "PackRat.Texts.LeftInPlace.Many": {
+      "en": "{0} stayed where they were.",
+      "zh": "{0} 件留在了原来的背包里。",
+      "text": "{0} sont restés à leur place.",
+      "counts": {
+        "one": "{0} est resté à sa place.",
+        "other": "{0} sont restés à leur place."
+      }
+    },
+    "PackRat.about.Name": {
+      "en": "Pack Rat",
+      "zh": "背包达人",
+      "text": "Pack Rat"
+    },
+    "PackRat.about.Description": {
+      "en": "Carry more. Bigger bags, storage and vehicles, smaller or lighter items, a higher weight limit, and your choice of how much a heavy load slows you down. Bag and item sizes are set on two tabs in Mod Manager.",
+      "zh": "多装一点。更大的背包、储物家具和载具，更小或更轻的物品，更高的负重上限，还能自己决定背得太重时减速多少。背包和物品的大小在模组管理器的两个页面里设置。",
+      "text": "Portez plus. Des sacs, des rangements et des véhicules plus grands, des objets plus petits ou plus légers, une limite de poids plus haute, et vous choisissez à quel point une charge lourde vous ralentit. Les tailles des sacs et des objets se règlent dans deux onglets du Gestionnaire de mods."
+    },
+    "PackRat.config.Screens.ScrollBars": {
+      "en": "A bag or storage too big for the screen gets a scrollbar, so the rest of the screen keeps its size. Turn it off and the whole screen shrinks until it fits instead. A very big bag can then get too small to use. Applies right away.",
+      "zh": "屏幕放不下的背包或储物会显示滚动条，界面的其他部分保持原大小。关闭后整个界面会缩小到能放下为止；很大的背包可能会缩得太小而难以使用。立即生效。",
+      "text": "Un sac ou un rangement trop grand pour l'écran reçoit une barre de défilement, et le reste de l'écran garde sa taille. Si vous désactivez ce réglage, tout l'écran rétrécit jusqu'à ce que ça tienne. Un très grand sac peut alors devenir trop petit pour être utilisable. S'applique tout de suite."
+    },
+    "PackRat.config.Uninstall.UninstallPrep": {
+      "en": "Turn this on before you remove Pack Rat. The next time you load a save, bag sizes, item sizes, weights and the slowdown all go back to the game's, and anything that no longer fits goes into the shopping bags in the living room. When the message says Pack Rat is safe to remove, save the game, then remove the mod.",
+      "zh": "移除背包达人之前请先打开此项。下次读取存档时，背包大小、物品占格、重量和减速效果都会恢复为游戏原值，放不下的物品会装进客厅的购物袋。看到可以安全移除的提示后，先存档，再移除本模组。",
+      "text": "Activez ce réglage avant de retirer Pack Rat. Au prochain chargement d'une sauvegarde, la taille des sacs, la taille des objets, les poids et le ralentissement reviennent à ceux du jeu, et tout ce qui ne rentre plus va dans les sacs de courses du salon. Quand le message dit que Pack Rat peut être retiré sans risque, sauvegardez la partie, puis retirez le mod."
+    },
+    "PackRat.config.Weight.CarryWeight": {
+      "en": "How many times more weight every bag, storage piece and vehicle can hold. 2 means twice the game's limit, and 1 (the default) keeps the game's limit. Anything that has no weight limit in the game still has none. The Inventories tab can set a limit for a single bag or storage piece. From 0.1 to 1000. Applies right away.",
+      "zh": "所有背包、储物家具和载具的负重上限倍数。2 表示游戏原有负重上限的两倍，1（默认）为游戏原值。原本没有负重上限的地方仍然没有上限。「库存」页面可以为单个背包或家具设置上限。范围 0.1 到 1000。立即生效。",
+      "text": "Combien de fois plus de poids chaque sac, rangement et véhicule peut contenir. 2 donne le double de la limite du jeu, et 1 (par défaut) garde la limite du jeu. Ce qui n'a pas de limite de poids dans le jeu n'en a toujours pas. L'onglet « Inventaires » permet de fixer une limite pour un seul sac ou rangement. De 0.1 à 1000. S'applique tout de suite."
+    },
+    "PackRat.config.Weight.ItemWeight": {
+      "en": "How many times heavier every item is. 1 keeps the game's weights, and 0.5 makes everything half as heavy. The Items tab can set a different multiplier for a category, or a weight for one item. From 0.1 to 3. Applies right away.",
+      "zh": "每件物品的重量倍数。1 为游戏原值，0.5 让所有物品轻一半。「物品」页面可以为某个类别设置不同的倍数，或为单件物品设置重量。范围 0.1 到 3。立即生效。",
+      "text": "Combien de fois plus lourd est chaque objet. 1 garde les poids du jeu, et 0.5 rend tout deux fois plus léger. L'onglet « Objets » permet de choisir un autre multiplicateur pour une catégorie, ou un poids pour un seul objet. De 0.1 à 3. S'applique tout de suite."
+    },
+    "PackRat.config.Weight.Overweight": {
+      "en": "What happens when you carry close to your weight limit. Default: the game slows you down from 80% of the limit. Custom: you choose where the slowdown starts and how strong it is. Hard limit: there is no slowdown, but you can't pick up more once you reach the limit. Applies right away, but a slowdown that already started may keep its old strength until it ends.",
+      "zh": "负重接近上限时的效果。「默认」(Default)：和正常游戏一样，负重达到上限的 80% 起减速。「自定义」(Custom)：自己设定从哪里开始减速以及减速多少。「硬上限」(Hard limit)：不减速，只是达到上限后无法再拾取。立即生效，但如果已经在减速，可能要等这次减速结束后才换成新的强度。",
+      "text": "Ce qui se passe quand votre charge approche de votre limite de poids. Default : le jeu vous ralentit à partir de 80 % de la limite. Custom : vous choisissez quand le ralentissement commence et sa force. Hard limit : aucun ralentissement, mais vous ne pouvez plus rien ramasser une fois la limite atteinte. S'applique tout de suite, mais un ralentissement déjà commencé peut garder son ancienne force jusqu'à sa fin."
+    },
+    "PackRat.config.Weight.SlowFrom": {
+      "en": "With Overweight set to Custom: the slowdown starts at this percent of your weight limit. 100 means only at the limit. From 10 to 100.",
+      "zh": "当「Overweight」为「自定义」时：负重达到上限的这个百分比时开始减速。100 表示到达上限才减速。范围 10 到 100。",
+      "text": "Avec Overweight sur Custom : le ralentissement commence à ce pourcentage de votre limite de poids. 100 veut dire seulement à la limite. De 10 à 100."
+    },
+    "PackRat.config.Weight.SlowBy": {
+      "en": "With Overweight set to Custom: how much slower you move once the slowdown starts, in percent. 0 means no slowdown. From 0 to 90.",
+      "zh": "当「Overweight」为「自定义」时：开始减速后移动速度降低的百分比。0 表示不减速。范围 0 到 90。",
+      "text": "Avec Overweight sur Custom : de combien vous ralentissez une fois le ralentissement commencé, en pourcentage. 0 veut dire aucun ralentissement. De 0 à 90."
+    }
+  }
+}

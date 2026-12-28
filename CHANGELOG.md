@@ -8,7 +8,7 @@
 - Pick an item to see its size, its weight, every setting that can change its size, and how many of them fit in a backpack.
 - Most clicks on both tabs respond faster.
 - Needs Exiled's Toolkit 0.51.0 or later.
-- Made for Survival Log 1.2.25264.
+- Made for Survival Log 1.3.25706.
 
 ## 0.5.19
 

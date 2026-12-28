@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.17
+
+- Fixed: items that no longer fit now go into the shopping bags in the living room. Since the 1.2 update they went on the floor, even when the bags had room.
+- Made for Survival Log 1.2.25264.
+
 ## 0.5.16
 
 - Now in Korean, Japanese, Russian and French too. These are machine translations. They need Exiled's Toolkit 0.47.0 or later.

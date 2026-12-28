@@ -123,10 +123,42 @@ internal static class Overflow
         {
             if (agents.FindDoorBoxFurniture(box) == null && !CreateShoppingBag(player, box)) continue;
 
-            if (items.TryQuickMoveItem(id, item.OwnerId, VehicleConfig.GetBoxOwnerId(box), true, false)) return true;
+            if (MoveInto(items, item, id, VehicleConfig.GetBoxOwnerId(box))) return true;
         }
 
         return false;
+    }
+
+    /// <summary>
+    /// Moves one item with the steps the game takes when it unloads the car (ItemManager.ExecuteMoveBag). It stays the
+    /// same item, so it keeps its freshness, uses and count. TryQuickMoveItem can't do this: it turns away every
+    /// move into a shopping bag. Nothing changes when the bag has no room.
+    /// </summary>
+    private static bool MoveInto(ItemManager items, ItemData item, long id, long bagId)
+    {
+        var grid = items.GetOwnerBagSize(bagId);
+
+        if (grid.x <= 0 || grid.y <= 0) return false;
+
+        var fromId = item.OwnerId;
+        var oldSpot = item._BagPos_k__BackingField;
+        var hasRoom = items.PackNewItemForOwner(bagId, grid, items.GetItemDataList(bagId), item, item._ItemConfigId_k__BackingField);
+        var newSpot = item._BagPos_k__BackingField;
+
+        // The game writes the spot it found, or -1 when there is none, onto the item it was asked about.
+        item._BagPos_k__BackingField = oldSpot;
+
+        if (!hasRoom) return false;
+
+        items.TrackCookingBagTransition(item, fromId, bagId, oldSpot);
+        items.RemoveItemFromOwnerCache(fromId, id, true);
+        item._BagPos_k__BackingField = newSpot;
+        item.OwnerId = bagId;
+        items.UpdateItemTimeScaleByOwner(item);
+        items.AddItemToOwnerCache(bagId, item, true);
+        items.SyncBothBags(fromId, bagId);
+
+        return true;
     }
 
     /// <summary>The game picks the shopping bag spot nearest the given position on the home map.</summary>

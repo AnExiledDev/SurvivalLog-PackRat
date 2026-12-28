@@ -259,10 +259,18 @@
   const OWN_VARS = ['h', 'w', 'mt', 'l', 'r', 'hx', 'below', 'lh']
     .map(name => '@property --slpr-' + name + '{syntax:"*";inherits:false}').join('');
 
-  function pageOf(doc) {
+  // The game names a page's frame after the page (Root.html), and these pages' files have another name. A mod that loads
+  // its own copy of a page can rename the file, as AetherStorage does, but the frame keeps its name, so it goes first.
+  const FILE_BY_FRAME = { Backpack: 'BackpackUI', Trade: 'TradeUI' };
+
+  function pageOf(frame, doc) {
     const m = /\/([^/]+)\.html$/i.exec(doc.location.pathname || '');
 
-    return m && Object.prototype.hasOwnProperty.call(PAGES, m[1]) ? PAGES[m[1]] : null;
+    if (!m) return null;
+
+    const name = FILE_BY_FRAME[frame.id] || m[1];
+
+    return Object.prototype.hasOwnProperty.call(PAGES, name) ? PAGES[name] : null;
   }
 
   function prepare(frame) {
@@ -278,7 +286,7 @@
       return;
     }
 
-    const cfg = pageOf(doc);
+    const cfg = pageOf(frame, doc);
 
     if (!cfg) return;
 

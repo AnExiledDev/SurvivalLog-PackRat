@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.19
+
+- Fixed: with AetherStorage installed, Pack Rat could stop fitting the bag and trade screens to your window, so a big bag or a long row of storage tabs could run off the edge. Both screens fit again.
+- AetherStorage swaps the game's bag and trade screens for its own copies and changes their file names. It shouldn't do that. Mods often find a screen by its file name, so renaming it can break any mod that works with that screen. The rename wasn't needed either, because AetherStorage's copy of the shop screen keeps its name. Pack Rat now finds these screens even when they have been renamed.
+- Made for Survival Log 1.2.25264.
+
 ## 0.5.18
 
 - Opening a storage is much faster with ScrollBars on, about twice as fast for a big one. Pack Rat was fitting the screen to the window several times on every open, and now it only does it when something changed size.

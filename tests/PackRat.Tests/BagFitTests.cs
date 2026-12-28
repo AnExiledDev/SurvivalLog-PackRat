@@ -312,6 +312,22 @@ public class BagFitTests
     }
 
     /// <summary>
+    /// AetherStorage loads its own copies of the bag and trade screens from files named Backpack.html and Trade.html. The
+    /// frames keep the game's ids for the screens, so a big bag still scrolls to fit the window.
+    /// </summary>
+    [Theory]
+    [InlineData("page: 'Backpack', id: 'Backpack', root: '.backpack-container', w: 1280, h: 720, parts: [{ grid: '#bag', wrapper: true, w: 400, h: 900 }]", "#bag")]
+    [InlineData("page: 'Trade', id: 'Trade', root: '.trade', w: 1280, h: 720, parts: [{ grid: '#tradeBagGrid', w: 400, h: 900 }]", "#tradeBagGrid")]
+    public void A_screen_another_mod_loads_from_a_renamed_file_still_fits_the_window(string spec, string grid)
+    {
+        var page = new Fit(spec);
+
+        Assert.True(page.Number($"boxOf('{grid}').offsetHeight") <= 720);
+        Assert.True(page.Number("rootTop()") >= 0);
+        Assert.True(page.Number("rootBottom()") <= 720);
+    }
+
+    /// <summary>
     /// With ScrollBars off the bag's panel still stays in its space, so many storage tabs can't push the bag's side off
     /// the left of the window.
     /// </summary>
@@ -683,7 +699,7 @@ public class BagFitTests
                 getElementById: function (id) { return (named['#' + id] || [])[0] || null; },
                 defaultView: win
               };
-              frame = { tagName: 'IFRAME', contentDocument: doc };
+              frame = { tagName: 'IFRAME', id: spec.id || spec.page, contentDocument: doc };
               gameShrink();
             }
 

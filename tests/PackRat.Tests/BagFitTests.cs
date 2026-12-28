@@ -369,6 +369,97 @@ public class BagFitTests
         Assert.Equal(720, page.Number("parseFloat(view.body.style.getPropertyValue('--slpr-vh')) * zoom()"), 3);
     }
 
+    // ----- How much work a fit is -----
+
+    /// <summary>
+    /// Each size tried makes the browser lay out the whole screen, so opening a storage with a big bag stuttered when
+    /// every fit tried about 19. A bag cut to the window is as big as it can be, within the 4 pixel step, after a few.
+    /// </summary>
+    [Theory]
+    [InlineData(700)]
+    [InlineData(864)]
+    [InlineData(1080)]
+    public void A_big_bag_is_cut_to_the_window_in_a_few_tries(int height)
+    {
+        var page = new Fit($"page: 'BrewPanel', root: '.brew-system', pad: 20, w: 1920, h: {height}, parts: [{{ grid: '#bagGrid', w: 400, h: 3000 }}, {{ grid: '#vatGrid', w: 300, h: 300 }}]");
+
+        page.Run(CountCuts);
+        page.Run($"resize(1920, {height - 60})");
+
+        Assert.InRange(page.Number("cuts"), 1, 12);
+        Assert.InRange(page.Number("rootBottom() - rootTop()"), height - 60 - 48 - 4, height - 60);
+    }
+
+    /// <summary>
+    /// The game and other mods send a resize to have a screen fitted again. With the same window and the same sizes,
+    /// give or take the pixel the game's zoom rounds by, there is nothing to do.
+    /// </summary>
+    [Fact]
+    public void A_resize_that_changes_nothing_does_not_fit_the_screen_again()
+    {
+        var page = new Fit(TallBrew);
+
+        page.Run(CountCuts);
+        page.Run("resize(view.w, view.h)");
+        page.Run("view.parts[0].grid.gh += 1; resize(view.w, view.h)");
+
+        Assert.Equal(0, page.Number("cuts"));
+
+        page.Run("view.parts[0].grid.gh += 60; resize(view.w, view.h)");
+
+        Assert.True(page.Number("cuts") > 0);
+    }
+
+    /// <summary>
+    /// Storage Hub swaps the tabs over the bag for shorter ones and sends a resize. The panel beside the bag can hold
+    /// the screen at the same height, and the bag still has to take the room that came free.
+    /// </summary>
+    [Fact]
+    public void A_resize_after_the_tabs_over_the_bag_changed_fits_the_screen_again()
+    {
+        var page = new Fit(TallBrew);
+
+        page.Run("var tabs = el(['.tabs']), tabsH = 35; sized(tabs, function () { return 0; }, function () { return tabsH; }, none); view.root.appendChild(tabs)");
+        page.Run("resize(view.w, view.h)");
+        page.Run(CountCuts);
+        page.Run("resize(view.w, view.h)");
+
+        Assert.Equal(0, page.Number("cuts"));
+
+        page.Run("tabsH = 28; resize(view.w, view.h)");
+
+        Assert.True(page.Number("cuts") > 0);
+    }
+
+    /// <summary>
+    /// A CSS variable is handed down to everything inside the element it is set on. The ones set on a bag's side are
+    /// declared not to be, or each write has the browser work out the style of every item in the bag again.
+    /// </summary>
+    [Theory]
+    [InlineData("h")]
+    [InlineData("w")]
+    [InlineData("mt")]
+    [InlineData("l")]
+    [InlineData("r")]
+    [InlineData("hx")]
+    [InlineData("below")]
+    [InlineData("lh")]
+    public void A_size_set_on_one_part_is_not_handed_down_to_the_items_in_it(string name)
+    {
+        var page = new Fit(TallBrew);
+
+        Assert.Contains($"@property --slpr-{name}{{syntax:\"*\";inherits:false}}", page.Text("frame.contentDocument.head.children.map(function (c) { return c.textContent; }).join('')"));
+    }
+
+    // Counts how many times the bag's box is given a height.
+    private const string CountCuts = """
+        var cuts = 0;
+        (function (style) {
+          var value = style.maxHeight;
+          Object.defineProperty(style, 'maxHeight', { get: function () { return value; }, set: function (v) { cuts++; value = v; } });
+        })(boxOf('#bagGrid').style);
+        """;
+
     /// <summary>One screen in a frame Root can read, with bags.js loaded and the screen shown.</summary>
     private sealed class Fit
     {

@@ -63,26 +63,28 @@
 
     const slots = doc.querySelectorAll('.bag-slot');
     const mids = [];
+    const sides = [];
     let anchored = false;
 
+    // Everything is read before anything is written, so the browser lays the screen out once.
     for (let i = 0; i < slots.length; i++) {
       const slot = slots[i];
       const panel = slot.querySelector('.bag-panel');
       const box = panel && panel.querySelector('.grid-wrapper');
-
-      if (slot.classList.contains('is-anchored') && panel) {
-        anchored = true;
-        setVar(slot, '--slpr-h', panel.offsetHeight);
-        setVar(slot, '--slpr-w', panel.offsetWidth);
-      } else {
-        setVar(slot, '--slpr-h', null);
-        setVar(slot, '--slpr-w', null);
-      }
-
+      const pinned = !!panel && slot.classList.contains('is-anchored');
       const b = box && box.getBoundingClientRect();
 
+      anchored = anchored || pinned;
+      sides.push({ slot, h: pinned ? panel.offsetHeight : null, w: pinned ? panel.offsetWidth : null, shows: !!b && !!b.height });
+
       if (b && b.height) mids.push({ slot, mid: b.top + b.height / 2 - slot.getBoundingClientRect().top });
-      else setVar(slot, '--slpr-mt', null);
+    }
+
+    for (let i = 0; i < sides.length; i++) {
+      setVar(sides[i].slot, '--slpr-h', sides[i].h);
+      setVar(sides[i].slot, '--slpr-w', sides[i].w);
+
+      if (!sides[i].shows) setVar(sides[i].slot, '--slpr-mt', null);
     }
 
     const delta = anchored && mids.length === 2 ? Math.round(mids[1].mid - mids[0].mid) : 0;
@@ -215,6 +217,7 @@
   const EDGE_SPEED = 16;
   const DRAG_START = 6;
   const LEVEL_STEP = 4;
+  const GUESSES = 4;
   const RING = 6;
   // The game shrinks most screens to fit the window. One only a little too wide looks better shrunk a little than
   // with a column cut short, so the width is cut only as far as needed to keep the game's shrink at this or above.
@@ -249,6 +252,12 @@
     + '[data-slpr~=hug]>*{margin-left:0!important;margin-right:0!important}'
     // A part that scrolls what it holds, cut shorter to fit (see fitLists).
     + '[data-slpr-cut]{max-height:var(--slpr-lh)!important}';
+
+  // Each of these is read only by the element it is set on. A CSS variable is handed down to everything inside that
+  // element unless it says otherwise, so setting one on a bag's side made the browser work out the style of every item
+  // in the bag again, for every size tried.
+  const OWN_VARS = ['h', 'w', 'mt', 'l', 'r', 'hx', 'below', 'lh']
+    .map(name => '@property --slpr-' + name + '{syntax:"*";inherits:false}').join('');
 
   function pageOf(doc) {
     const m = /\/([^/]+)\.html$/i.exec(doc.location.pathname || '');
@@ -530,7 +539,7 @@
     const sizedSeen = [];
     const hintSeen = [];
 
-    style.textContent = CSS + wide + lifted + (cfg.css || '');
+    style.textContent = OWN_VARS + CSS + wide + lifted + (cfg.css || '');
     (doc.head || doc.documentElement).appendChild(style);
 
     // ----- Grids and their boxes -----
@@ -917,14 +926,31 @@
       if (start <= limit) return true;
 
       const natural = shown.map(s => size(s, axis));
+      // How big the screen was at the last size tried.
+      let reached = start;
       const level = (L, most = limit) => {
         for (let i = 0; i < shown.length; i++) tryCap(shown[i], axis, natural[i] > L ? L : 0);
 
-        return screen(axis) <= most;
+        reached = screen(axis);
+
+        return reached <= most;
       };
       // The biggest size from lo up that keeps the screen within "most".
       const biggest = (lo, most) => {
         let hi = Math.max.apply(null, natural);
+
+        // The screen usually grows with the size pixel for pixel, so the room left at the last size tried (lo, when
+        // this starts) says how much more fits. A few guesses find the answer, and one more try a step higher proves
+        // it. If they don't find it, halving does.
+        for (let k = 0; k < GUESSES && hi - lo > LEVEL_STEP; k++) {
+          const spare = Math.floor(most - reached);
+          const next = lo + Math.max(LEVEL_STEP, spare);
+
+          if (next >= hi) break;
+
+          if (level(next, most)) lo = next;
+          else { hi = next; break; }
+        }
 
         while (hi - lo > LEVEL_STEP) {
           const mid = Math.floor((lo + hi) / 2);
@@ -1128,7 +1154,7 @@
       const r = rootSize();
       let k = win.innerWidth + 'x' + win.innerHeight + ':' + r.w + 'x' + r.h;
 
-      for (let i = 0; i < states.length; i++) k += '|' + states[i].grid.offsetWidth + 'x' + states[i].grid.offsetHeight;
+      for (let i = 0; i < states.length; i++) k += '|' + states[i].grid.offsetWidth + 'x' + states[i].grid.offsetHeight + '~' + around(states[i].box);
 
       if (cfg.sized) {
         const parts = doc.querySelectorAll(cfg.sized);
@@ -1137,6 +1163,34 @@
       }
 
       return k;
+    }
+
+    // How much height the parts around a box take, up to the edge of the screen: its title, tabs and buttons. The
+    // screen can stay the same size when these change, because the panel beside them holds it at that height.
+    function around(box) {
+      let h = 0;
+
+      for (let el = box; el.parentElement && el !== doc.body && !el.matches(cfg.root); el = el.parentElement) {
+        const parts = el.parentElement.children;
+
+        for (let i = 0; i < parts.length; i++) if (parts[i] !== el) h += parts[i].offsetHeight || 0;
+      }
+
+      return h;
+    }
+
+    // Whether two keys are the same sizes in the same window. The game's zoom can round a part to a pixel more or less
+    // without anything having changed, so a pixel doesn't count.
+    function sameSize(a, b) {
+      if (a === b) return true;
+
+      const x = a.split(/[^\d.]+/), y = b.split(/[^\d.]+/);
+
+      if (x.length !== y.length) return false;
+
+      for (let i = 0; i < x.length; i++) if (Math.abs(x[i] - y[i]) > (i < 2 ? 0 : 1)) return false;
+
+      return true;
     }
 
     // A part named by "lists" (the shop's list) that reaches lower than the room is cut to the room, unless what it
@@ -1315,7 +1369,7 @@
       fitRaf = win.requestAnimationFrame(() => {
         fitRaf = 0;
 
-        if (key() !== lastKey) fit();
+        if (!sameSize(key(), lastKey)) fit();
       });
     }
 
@@ -1585,7 +1639,15 @@
 
     for (let i = 0; i < roots.length; i++) ro.observe(roots[i]);
 
-    win.addEventListener('resize', () => { if (!fitting) { lastSig = ''; onMutate(); } });
+    // The game and other mods send a resize to have a screen fitted again, often when nothing on it changed size.
+    win.addEventListener('resize', () => {
+      if (fitting || off) return;
+
+      if (sig() === lastSig && sameSize(key(), lastKey)) return;
+
+      lastSig = '';
+      onMutate();
+    });
 
     // ----- The ScrollBars setting -----
 

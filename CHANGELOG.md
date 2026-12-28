@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.18
+
+- Opening a storage is much faster with ScrollBars on, about twice as fast for a big one. Pack Rat was fitting the screen to the window several times on every open, and now it only does it when something changed size.
+- Made for Survival Log 1.2.25264.
+
 ## 0.5.17
 
 - Fixed: items that no longer fit now go into the shopping bags in the living room. Before, they went on the floor even when the bags had room.

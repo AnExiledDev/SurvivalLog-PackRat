@@ -40,11 +40,6 @@
       "zh": "保存在 <b>{0}</b>。游戏中立即生效。",
       "text": "Enregistré dans <b>{0}</b>. En jeu, les changements s'appliquent tout de suite."
     },
-    "PackRat.TabTexts.ClickAgain": {
-      "en": "CLICK AGAIN TO RESET",
-      "zh": "再点一次以重置",
-      "text": "RECLIQUEZ POUR RÉINITIALISER"
-    },
     "PackRat.TabTexts.NothingMatches": {
       "en": "Nothing matches.",
       "zh": "没有匹配项。",
@@ -140,25 +135,10 @@
       "zh": "没有找到库存。",
       "text": "Aucun inventaire trouvé."
     },
-    "PackRat.TabTexts.ResetAllInventories": {
-      "en": "RESET ALL INVENTORIES",
-      "zh": "全部恢复默认",
-      "text": "RÉINITIALISER TOUS LES INVENTAIRES"
-    },
-    "PackRat.TabTexts.SizeMultiplier": {
-      "en": "SIZE MULTIPLIER",
-      "zh": "大小倍率",
-      "text": "MULTIPLICATEUR DE TAILLE"
-    },
     "PackRat.TabTexts.AllInventories": {
       "en": "All inventories",
       "zh": "全部库存",
       "text": "Tous les inventaires"
-    },
-    "PackRat.TabTexts.OwnMultiplierHint": {
-      "en": "Each category below can have its own multiplier.",
-      "zh": "下方每个类别都可以单独设置倍率。",
-      "text": "Chaque catégorie ci-dessous peut avoir son propre multiplicateur."
     },
     "PackRat.TabTexts.Preview": {
       "en": "Preview",
@@ -179,11 +159,6 @@
       "en": "Storage",
       "zh": "储物",
       "text": "Rangement"
-    },
-    "PackRat.TabTexts.ChangedMark": {
-      "en": "CHANGED",
-      "zh": "已改",
-      "text": "MODIFIÉES"
     },
     "PackRat.TabTexts.NoLimit": {
       "en": "No limit",
@@ -267,25 +242,6 @@
       "en": "Weight limit",
       "zh": "负重上限",
       "text": "Limite de poids"
-    },
-    "PackRat.TabTexts.Source": {
-      "en": "Source",
-      "zh": "来源",
-      "text": "Origine"
-    },
-    "PackRat.TabTexts.Cells.One": {
-      "en": "<b>{0}</b> cell",
-      "zh": "<b>{0}</b> 格",
-      "text": "<b>{0}</b> case"
-    },
-    "PackRat.TabTexts.Cells.Many": {
-      "en": "<b>{0}</b> cells",
-      "zh": "<b>{0}</b> 格",
-      "text": "<b>{0}</b> cases",
-      "counts": {
-        "one": "<b>{0}</b> case",
-        "other": "<b>{0}</b> cases"
-      }
     },
     "PackRat.TabTexts.AsDefault": {
       "en": "(default)",
@@ -388,10 +344,33 @@
         "other": "{0} cases libres."
       }
     },
-    "PackRat.TabTexts.ResetAllItems": {
-      "en": "RESET ALL ITEMS",
-      "zh": "全部物品恢复默认",
-      "text": "RÉINITIALISER TOUS LES OBJETS"
+    "PackRat.TabTexts.Cells.One": {
+      "en": "{0} cell",
+      "zh": "{0} 格",
+      "text": "{0} case"
+    },
+    "PackRat.TabTexts.Cells.Many": {
+      "en": "{0} cells",
+      "zh": "{0} 格",
+      "text": "{0} cases",
+      "counts": {
+        "one": "{0} case",
+        "other": "{0} cases"
+      }
+    },
+    "PackRat.TabTexts.ItemCount.One": {
+      "en": "{0} item",
+      "zh": "{0} 件",
+      "text": "{0} objet"
+    },
+    "PackRat.TabTexts.ItemCount.Many": {
+      "en": "{0} items",
+      "zh": "{0} 件",
+      "text": "{0} objets",
+      "counts": {
+        "one": "{0} objet",
+        "other": "{0} objets"
+      }
     },
     "PackRat.TabTexts.AllOneByOne": {
       "en": "All items 1x1",
@@ -403,30 +382,6 @@
       "zh": "所有物品占格减半",
       "text": "Tous les objets en demi-taille"
     },
-    "PackRat.TabTexts.OverrideHint": {
-      "en": "Category and item settings below override these.",
-      "zh": "下方的类别和物品设置会覆盖这两项。",
-      "text": "Les réglages de catégorie et d'objet ci-dessous passent avant ceux-ci."
-    },
-    "PackRat.TabTexts.ItemWeight": {
-      "en": "Item weight",
-      "zh": "物品重量",
-      "text": "Poids des objets"
-    },
-    "PackRat.TabTexts.ItemSizes.One": {
-      "en": "Item sizes ({0} item)",
-      "zh": "物品占格（共 {0} 件）",
-      "text": "Tailles des objets ({0} objet)"
-    },
-    "PackRat.TabTexts.ItemSizes.Many": {
-      "en": "Item sizes ({0} items)",
-      "zh": "物品占格（共 {0} 件）",
-      "text": "Tailles des objets ({0} objets)",
-      "counts": {
-        "one": "Tailles des objets ({0} objet)",
-        "other": "Tailles des objets ({0} objets)"
-      }
-    },
     "PackRat.TabTexts.CategoryNumber": {
       "en": "Category {0}",
       "zh": "类别 {0}",
@@ -436,30 +391,6 @@
       "en": "Other",
       "zh": "其他",
       "text": "Autre"
-    },
-    "PackRat.TabTexts.ShowMore": {
-      "en": "Show more ({0} left)",
-      "zh": "显示更多（还有 {0} 件）",
-      "text": "Afficher plus (reste {0})"
-    },
-    "PackRat.TabTexts.ItemCount.One": {
-      "en": "{0} item: {1}",
-      "zh": "{0} 件：{1}",
-      "text": "{0} objet : {1}"
-    },
-    "PackRat.TabTexts.ItemCount.Many": {
-      "en": "{0} items: {1}",
-      "zh": "{0} 件：{1}",
-      "text": "{0} objets : {1}",
-      "counts": {
-        "one": "{0} objet : {1}",
-        "other": "{0} objets : {1}"
-      }
-    },
-    "PackRat.TabTexts.CustomCount": {
-      "en": "{0} custom",
-      "zh": "{0} 件自定义",
-      "text": "personnalisés : {0}"
     },
     "PackRat.TabTexts.CategoryItemSize": {
       "en": "Size for the whole category",
@@ -506,11 +437,6 @@
       "zh": "1级背包可装",
       "text": "Tient dans un sac à dos de niveau 1"
     },
-    "PackRat.TabTexts.OfThese": {
-      "en": "<b>{0}</b> of these",
-      "zh": "<b>{0}</b> 件",
-      "text": "<b>{0}</b> de cet objet"
-    },
     "PackRat.TabTexts.ByWeight": {
       "en": "(limited by weight)",
       "zh": "（受重量限制）",
@@ -535,6 +461,56 @@
       "en": "Size source",
       "zh": "占格来源",
       "text": "Origine de la taille"
+    },
+    "PackRat.TabTexts.ClickAgain": {
+      "en": "Click again to reset",
+      "zh": "再点一次以重置",
+      "text": "Recliquez pour réinitialiser"
+    },
+    "PackRat.TabTexts.ResetAllInventories": {
+      "en": "Reset all inventories",
+      "zh": "全部恢复默认",
+      "text": "Réinitialiser tous les inventaires"
+    },
+    "PackRat.TabTexts.SizeMultiplier": {
+      "en": "Size multiplier",
+      "zh": "大小倍率",
+      "text": "Multiplicateur de taille"
+    },
+    "PackRat.TabTexts.ResetAllItems": {
+      "en": "Reset all items",
+      "zh": "全部物品恢复默认",
+      "text": "Réinitialiser tous les objets"
+    },
+    "PackRat.TabTexts.OfThese": {
+      "en": "{0} of these",
+      "zh": "{0} 件",
+      "text": "{0} de cet objet"
+    },
+    "PackRat.TabTexts.OverrideHint": {
+      "en": "Category and item settings override these.",
+      "zh": "类别和物品的单独设置优先于这里。",
+      "text": "Les réglages de catégorie et d'objet passent avant ceux-ci."
+    },
+    "PackRat.TabTexts.AllItems": {
+      "en": "All items",
+      "zh": "所有物品",
+      "text": "Tous les objets"
+    },
+    "PackRat.TabTexts.HalfSize": {
+      "en": "Half size",
+      "zh": "占格减半",
+      "text": "Demi-taille"
+    },
+    "PackRat.TabTexts.AllItemsSize": {
+      "en": "Size for all items",
+      "zh": "所有物品的占格",
+      "text": "Taille pour tous les objets"
+    },
+    "PackRat.TabTexts.SearchItems": {
+      "en": "Search items",
+      "zh": "搜索物品",
+      "text": "Chercher un objet"
     },
     "PackRat.Texts.Source": {
       "en": "Pack Rat",

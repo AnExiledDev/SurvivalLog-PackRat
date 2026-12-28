@@ -18,7 +18,7 @@ public static class TabTexts
     public static readonly Phrase FooterNotSaved = new("not saved: {0}", "未保存：{0}");
     public static readonly Phrase FooterSaving = new("saving", "正在保存");
     public static readonly Phrase FooterSaved = new("Saved to <b>{0}</b>. In a game, changes apply right away.", "保存在 <b>{0}</b>。游戏中立即生效。");
-    public static readonly Phrase ClickAgain = new("CLICK AGAIN TO RESET", "再点一次以重置");
+    public static readonly Phrase ClickAgain = new("Click again to reset", "再点一次以重置");
     public static readonly Phrase NothingMatches = new("Nothing matches.", "没有匹配项。");
     public static readonly Phrase Default = new("Default", "默认");
     public static readonly Phrase Custom = new("Custom", "自定义");
@@ -49,15 +49,13 @@ public static class TabTexts
     };
 
     public static readonly Phrase NoInventories = new("No inventories found.", "没有找到库存。");
-    public static readonly Phrase ResetAllInventories = new("RESET ALL INVENTORIES", "全部恢复默认");
-    public static readonly Phrase SizeMultiplier = new("SIZE MULTIPLIER", "大小倍率");
+    public static readonly Phrase ResetAllInventories = new("Reset all inventories", "全部恢复默认");
+    public static readonly Phrase SizeMultiplier = new("Size multiplier", "大小倍率");
     public static readonly Phrase AllInventories = new("All inventories", "全部库存");
-    public static readonly Phrase OwnMultiplierHint = new("Each category below can have its own multiplier.", "下方每个类别都可以单独设置倍率。");
     public static readonly Phrase Preview = new("Preview", "预览");
     public static readonly Phrase Search = new("Search", "搜索");
     public static readonly Phrase All = new("All", "全部");
     public static readonly Phrase Storage = new("Storage", "储物");
-    public static readonly Phrase ChangedMark = new("CHANGED", "已改");
     public static readonly Phrase NoLimit = new("No limit", "无上限");
     public static readonly Phrase NoLimitShort = new("no limit", "无上限");
     public static readonly Counted Levels = new(new("{0} level", "{0} 级"), new("{0} levels", "{0} 级"));
@@ -71,8 +69,7 @@ public static class TabTexts
     public static readonly Phrase Only = new("{0} only", "仅限{0}");
     public static readonly Phrase ThisInventory = new("This inventory", "此库存");
     public static readonly Phrase WeightLimit = new("Weight limit", "负重上限");
-    public static readonly Phrase Source = new("Source", "来源");
-    public static readonly Counted Cells = new(new("<b>{0}</b> cell", "<b>{0}</b> 格"), new("<b>{0}</b> cells", "<b>{0}</b> 格"));
+    public static readonly Counted Cells = new(new("{0} cell", "{0} 格"), new("{0} cells", "{0} 格"));
     public static readonly Phrase AsDefault = new("(default)", "（默认）");
     public static readonly Phrase FitsAt1080 = new("Fits on a 1080p screen", "1080p 屏幕可完整显示");
     public static readonly Phrase ScrollsAt1080 = new("May need scrolling at 1080p", "1080p 下可能需要滚动");
@@ -87,17 +84,17 @@ public static class TabTexts
     public static readonly Counted AllFit = new(new("{0} item fits.", "{0} 件物品放得下。"), new("All {0} items fit.", "{0} 件物品全部放得下。"));
     public static readonly Counted CellsFree = new(new("{0} cell free.", "剩余 {0} 格。"), new("{0} cells free.", "剩余 {0} 格。"));
 
-    public static readonly Phrase ResetAllItems = new("RESET ALL ITEMS", "全部物品恢复默认");
+    public static readonly Phrase ResetAllItems = new("Reset all items", "全部物品恢复默认");
     public static readonly Phrase AllOneByOne = new("All items 1x1", "所有物品1x1");
     public static readonly Phrase AllHalf = new("All items half size", "所有物品占格减半");
-    public static readonly Phrase OverrideHint = new("Category and item settings below override these.", "下方的类别和物品设置会覆盖这两项。");
-    public static readonly Phrase ItemWeight = new("Item weight", "物品重量");
-    public static readonly Counted ItemSizes = new(new("Item sizes ({0} item)", "物品占格（共 {0} 件）"), new("Item sizes ({0} items)", "物品占格（共 {0} 件）"));
+    public static readonly Phrase OverrideHint = new("Category and item settings override these.", "类别和物品的单独设置优先于这里。");
     public static readonly Phrase CategoryNumber = new("Category {0}", "类别 {0}");
     public static readonly Phrase Other = new("Other", "其他");
-    public static readonly Phrase ShowMore = new("Show more ({0} left)", "显示更多（还有 {0} 件）");
-    public static readonly Counted ItemCount = new(new("{0} item: {1}", "{0} 件：{1}"), new("{0} items: {1}", "{0} 件：{1}"));
-    public static readonly Phrase CustomCount = new("{0} custom", "{0} 件自定义");
+    public static readonly Counted ItemCount = new(new("{0} item", "{0} 件"), new("{0} items", "{0} 件"));
+    public static readonly Phrase AllItems = new("All items", "所有物品");
+    public static readonly Phrase HalfSize = new("Half size", "占格减半");
+    public static readonly Phrase SearchItems = new("Search items", "搜索物品");
+    public static readonly Phrase AllItemsSize = new("Size for all items", "所有物品的占格");
     public static readonly Phrase CategoryItemSize = new("Size for the whole category", "类别占格");
     public static readonly Phrase GroupItemSize = new("Size for the whole group", "分组占格");
     public static readonly Phrase SearchIn = new("Search {0}", "搜索{0}");
@@ -108,7 +105,7 @@ public static class TabTexts
     public static readonly Phrase GameWeightTimesAll = new("Default {0} kg (item weight multiplier applied)", "默认 {0} kg（已应用物品重量倍率）");
     public static readonly Phrase GameWeightTimesCategory = new("Default {0} kg (category multiplier applied)", "默认 {0} kg（已应用类别倍率）");
     public static readonly Phrase FitsInBackpack = new("Fits in a level 1 backpack", "1级背包可装");
-    public static readonly Phrase OfThese = new("<b>{0}</b> of these", "<b>{0}</b> 件");
+    public static readonly Phrase OfThese = new("{0} of these", "{0} 件");
     public static readonly Phrase ByWeight = new("(limited by weight)", "（受重量限制）");
     public static readonly Phrase BySpace = new("(limited by space)", "（受空间限制）");
     public static readonly Phrase StacksTo = new("stacks to {0}", "堆叠上限 {0}");
@@ -122,13 +119,14 @@ public static class TabTexts
         new[]
         {
             InventoriesTab, ItemsTab, Loading, NotSavedShort, FooterNotSaved, FooterSaving, FooterSaved, ClickAgain, NothingMatches, Default, Custom,
-            Reset, Columns, Rows, Weight, Changed, NoInventories, ResetAllInventories, SizeMultiplier, AllInventories, OwnMultiplierHint, Preview,
-            Search, All, Storage, ChangedMark, NoLimit, NoLimitShort, AndMore, Level, CategorySize, CategoryMultiplier, AllMultiplier, UsedBy, Only,
-            ThisInventory, WeightLimit, Source, AsDefault, FitsAt1080, ScrollsAt1080, Auto, Category, Multiplier, GameSize, EmptyLoad,
-            InShoppingBags, ResetAllItems, AllOneByOne, AllHalf, OverrideHint, ItemWeight, CategoryNumber, Other, ShowMore, CustomCount,
-            CategoryItemSize, GroupItemSize, SearchIn, ClickAnItem, ThisItem, GameWeight, GameWeightTimesAll, GameWeightTimesCategory,
+            Reset, Columns, Rows, Weight, Changed, NoInventories, ResetAllInventories, SizeMultiplier, AllInventories, Preview, Search, All,
+            Storage, NoLimit, NoLimitShort, AndMore, Level, CategorySize, CategoryMultiplier, AllMultiplier, UsedBy, Only,
+            ThisInventory, WeightLimit, AsDefault, FitsAt1080, ScrollsAt1080, Auto, Category, Multiplier, GameSize, EmptyLoad,
+            InShoppingBags, ResetAllItems, AllOneByOne, AllHalf, OverrideHint, CategoryNumber, Other, AllItems, HalfSize,
+            SearchItems, AllItemsSize, CategoryItemSize, GroupItemSize, SearchIn, ClickAnItem,
+            ThisItem, GameWeight, GameWeightTimesAll, GameWeightTimesCategory,
             FitsInBackpack, OfThese, ByWeight, BySpace, StacksTo, Size, SizeSource, JoinTexts.ListComma,
         }.Concat(Categories).Concat(Loads);
 
-    private static IEnumerable<Counted> Counts() => new[] { Levels, Pieces, Cells, InventoryCount, DontFit, AllFit, CellsFree, ItemSizes, ItemCount };
+    private static IEnumerable<Counted> Counts() => new[] { Levels, Pieces, Cells, InventoryCount, DontFit, AllFit, CellsFree, ItemCount };
 }

@@ -40,11 +40,6 @@
       "zh": "保存在 <b>{0}</b>。游戏中立即生效。",
       "text": "<b>{0}</b>에 저장했습니다. 게임 중에는 바로 적용됩니다."
     },
-    "PackRat.TabTexts.ClickAgain": {
-      "en": "CLICK AGAIN TO RESET",
-      "zh": "再点一次以重置",
-      "text": "다시 클릭하면 초기화"
-    },
     "PackRat.TabTexts.NothingMatches": {
       "en": "Nothing matches.",
       "zh": "没有匹配项。",
@@ -140,25 +135,10 @@
       "zh": "没有找到库存。",
       "text": "인벤토리를 찾지 못했습니다."
     },
-    "PackRat.TabTexts.ResetAllInventories": {
-      "en": "RESET ALL INVENTORIES",
-      "zh": "全部恢复默认",
-      "text": "모든 인벤토리 초기화"
-    },
-    "PackRat.TabTexts.SizeMultiplier": {
-      "en": "SIZE MULTIPLIER",
-      "zh": "大小倍率",
-      "text": "크기 배율"
-    },
     "PackRat.TabTexts.AllInventories": {
       "en": "All inventories",
       "zh": "全部库存",
       "text": "모든 인벤토리"
-    },
-    "PackRat.TabTexts.OwnMultiplierHint": {
-      "en": "Each category below can have its own multiplier.",
-      "zh": "下方每个类别都可以单独设置倍率。",
-      "text": "아래 분류마다 배율을 따로 정할 수 있습니다."
     },
     "PackRat.TabTexts.Preview": {
       "en": "Preview",
@@ -179,11 +159,6 @@
       "en": "Storage",
       "zh": "储物",
       "text": "보관함"
-    },
-    "PackRat.TabTexts.ChangedMark": {
-      "en": "CHANGED",
-      "zh": "已改",
-      "text": "변경됨"
     },
     "PackRat.TabTexts.NoLimit": {
       "en": "No limit",
@@ -265,24 +240,6 @@
       "en": "Weight limit",
       "zh": "负重上限",
       "text": "무게 제한"
-    },
-    "PackRat.TabTexts.Source": {
-      "en": "Source",
-      "zh": "来源",
-      "text": "적용 기준"
-    },
-    "PackRat.TabTexts.Cells.One": {
-      "en": "<b>{0}</b> cell",
-      "zh": "<b>{0}</b> 格",
-      "text": "<b>{0}</b>칸"
-    },
-    "PackRat.TabTexts.Cells.Many": {
-      "en": "<b>{0}</b> cells",
-      "zh": "<b>{0}</b> 格",
-      "text": "<b>{0}</b>칸",
-      "counts": {
-        "other": "<b>{0}</b>칸"
-      }
     },
     "PackRat.TabTexts.AsDefault": {
       "en": "(default)",
@@ -381,10 +338,31 @@
         "other": "{0}칸 남습니다."
       }
     },
-    "PackRat.TabTexts.ResetAllItems": {
-      "en": "RESET ALL ITEMS",
-      "zh": "全部物品恢复默认",
-      "text": "모든 아이템 초기화"
+    "PackRat.TabTexts.Cells.One": {
+      "en": "{0} cell",
+      "zh": "{0} 格",
+      "text": "{0}칸"
+    },
+    "PackRat.TabTexts.Cells.Many": {
+      "en": "{0} cells",
+      "zh": "{0} 格",
+      "text": "{0}칸",
+      "counts": {
+        "other": "{0}칸"
+      }
+    },
+    "PackRat.TabTexts.ItemCount.One": {
+      "en": "{0} item",
+      "zh": "{0} 件",
+      "text": "아이템 {0}개"
+    },
+    "PackRat.TabTexts.ItemCount.Many": {
+      "en": "{0} items",
+      "zh": "{0} 件",
+      "text": "아이템 {0}개",
+      "counts": {
+        "other": "아이템 {0}개"
+      }
     },
     "PackRat.TabTexts.AllOneByOne": {
       "en": "All items 1x1",
@@ -396,29 +374,6 @@
       "zh": "所有物品占格减半",
       "text": "모든 아이템 절반 크기"
     },
-    "PackRat.TabTexts.OverrideHint": {
-      "en": "Category and item settings below override these.",
-      "zh": "下方的类别和物品设置会覆盖这两项。",
-      "text": "아래의 분류 설정과 아이템 설정이 이 설정보다 우선합니다."
-    },
-    "PackRat.TabTexts.ItemWeight": {
-      "en": "Item weight",
-      "zh": "物品重量",
-      "text": "아이템 무게"
-    },
-    "PackRat.TabTexts.ItemSizes.One": {
-      "en": "Item sizes ({0} item)",
-      "zh": "物品占格（共 {0} 件）",
-      "text": "아이템 크기 (아이템 {0}개)"
-    },
-    "PackRat.TabTexts.ItemSizes.Many": {
-      "en": "Item sizes ({0} items)",
-      "zh": "物品占格（共 {0} 件）",
-      "text": "아이템 크기 (아이템 {0}개)",
-      "counts": {
-        "other": "아이템 크기 (아이템 {0}개)"
-      }
-    },
     "PackRat.TabTexts.CategoryNumber": {
       "en": "Category {0}",
       "zh": "类别 {0}",
@@ -428,29 +383,6 @@
       "en": "Other",
       "zh": "其他",
       "text": "기타"
-    },
-    "PackRat.TabTexts.ShowMore": {
-      "en": "Show more ({0} left)",
-      "zh": "显示更多（还有 {0} 件）",
-      "text": "더 보기 ({0}개 남음)"
-    },
-    "PackRat.TabTexts.ItemCount.One": {
-      "en": "{0} item: {1}",
-      "zh": "{0} 件：{1}",
-      "text": "아이템 {0}개: {1}"
-    },
-    "PackRat.TabTexts.ItemCount.Many": {
-      "en": "{0} items: {1}",
-      "zh": "{0} 件：{1}",
-      "text": "아이템 {0}개: {1}",
-      "counts": {
-        "other": "아이템 {0}개: {1}"
-      }
-    },
-    "PackRat.TabTexts.CustomCount": {
-      "en": "{0} custom",
-      "zh": "{0} 件自定义",
-      "text": "사용자 지정 {0}개"
     },
     "PackRat.TabTexts.CategoryItemSize": {
       "en": "Size for the whole category",
@@ -497,11 +429,6 @@
       "zh": "1级背包可装",
       "text": "1레벨 배낭에 들어가는 양"
     },
-    "PackRat.TabTexts.OfThese": {
-      "en": "<b>{0}</b> of these",
-      "zh": "<b>{0}</b> 件",
-      "text": "<b>{0}</b>개"
-    },
     "PackRat.TabTexts.ByWeight": {
       "en": "(limited by weight)",
       "zh": "（受重量限制）",
@@ -526,6 +453,56 @@
       "en": "Size source",
       "zh": "占格来源",
       "text": "크기 적용 기준"
+    },
+    "PackRat.TabTexts.ClickAgain": {
+      "en": "Click again to reset",
+      "zh": "再点一次以重置",
+      "text": "다시 클릭하면 초기화"
+    },
+    "PackRat.TabTexts.ResetAllInventories": {
+      "en": "Reset all inventories",
+      "zh": "全部恢复默认",
+      "text": "모든 인벤토리 초기화"
+    },
+    "PackRat.TabTexts.SizeMultiplier": {
+      "en": "Size multiplier",
+      "zh": "大小倍率",
+      "text": "크기 배율"
+    },
+    "PackRat.TabTexts.ResetAllItems": {
+      "en": "Reset all items",
+      "zh": "全部物品恢复默认",
+      "text": "모든 아이템 초기화"
+    },
+    "PackRat.TabTexts.OfThese": {
+      "en": "{0} of these",
+      "zh": "{0} 件",
+      "text": "{0}개"
+    },
+    "PackRat.TabTexts.OverrideHint": {
+      "en": "Category and item settings override these.",
+      "zh": "类别和物品的单独设置优先于这里。",
+      "text": "분류 설정과 아이템 설정이 이 설정보다 우선합니다."
+    },
+    "PackRat.TabTexts.AllItems": {
+      "en": "All items",
+      "zh": "所有物品",
+      "text": "모든 아이템"
+    },
+    "PackRat.TabTexts.HalfSize": {
+      "en": "Half size",
+      "zh": "占格减半",
+      "text": "절반 크기"
+    },
+    "PackRat.TabTexts.AllItemsSize": {
+      "en": "Size for all items",
+      "zh": "所有物品的占格",
+      "text": "모든 아이템의 크기"
+    },
+    "PackRat.TabTexts.SearchItems": {
+      "en": "Search items",
+      "zh": "搜索物品",
+      "text": "아이템 검색"
     },
     "PackRat.Texts.Source": {
       "en": "Pack Rat",

@@ -15,8 +15,25 @@
   const SAVE_MS = 500;
   const TOAST_MS = 2600;
   const RESET_MS = 3000;
-  const SHOWN_STEP = 120;
+  const SHOWN_STEP = 40;
+  const SIDE_MAX = 30;
+  // The item categories the tab treats apart: Food has groups of its own, 0 stands for every item.
+  const FOOD = 1;
+  const EVERYTHING = 0;
+  // How many sizes the bar over the items shows.
+  const SIZE_COLORS = 6;
+  // Sizes in pixels: the room for the preview grid, a cell in the size buttons, an item's cells in the list, the backpack picture.
+  const STAGE = { w: 780, h: 250 };
+  const PICK_CELL = 6;
+  const TILE_CELL = 28;
+  const TILE_BOX = 56;
+  const HOLDS = { w: 300, h: 130 };
+  // The backpack picture is drawn at twice its size, so it stays sharp when the window is scaled up.
+  const SHARP = 2;
   const FILES = { grids: 'PackRat.Inventories.json', items: 'PackRat.Items.json' };
+
+  // Exiled's Toolkit's shared look for windows, sent ahead of this script.
+  const L = window.ExiledLook;
 
   // Exiled's Toolkit's page API (window.ExiledToolkit). The game can run the Toolkit's script after this one, so this
   // stays null until the Toolkit's ready queue hands it over.
@@ -48,6 +65,25 @@
     none: { en: 'Empty', picks: [] },
   };
 
+  // Pictures for the inventories the game has none for, by id, then by category. Paths are under Res.
+  const FURNITURE = 'Furniture/UI_Item_Icon_';
+  const CAR = 'Vehicle/UI_Item_Icon_Vehicle_M_600100101.png';
+  const BASKET = FURNITURE + 'diaolan.png';
+  const DRAWER = FURNITURE + 'zhiwujia_chouti.png';
+  const BOX = FURNITURE + 'zhixiang1.png';
+  const RACK = FURNITURE + 'daxingzhiwujia.png';
+  const DRONE = FURNITURE + 'wurenji.png';
+  const RAT_CAGE = FURNITURE + 'laoshulong_chaoda.png';
+  const ROBOT = 'RobotModule/UI_Item_Icon_robotmodule_cargoexpand.png';
+  const ALL_PICTURE = BOX;
+  const PICTURES = {
+    bags: FURNITURE + 'xiuxianbeibao.png', vehicles: CAR, small: BOX, medium: BOX, large: RACK, xlarge: RACK,
+    3: BASKET, 1021: BASKET, 1061: ROBOT, 1063: ROBOT, 1064: ROBOT, 1065: FURNITURE + 'xiuxianbeibao.png', 1066: FURNITURE + 'xiuxianbeibao.png',
+    1067: DRONE, 1068: DRONE, 5010: DRAWER, 5012: DRAWER, 5013: DRAWER, 5030: DRAWER, 5016: FURNITURE + 'fensuiji.png', 5018: FURNITURE + 'yazhiji.png',
+    5019: RAT_CAGE, 5021: RAT_CAGE, 5022: RAT_CAGE, 5123: FURNITURE + 'jianyiqinshe.png', 5124: FURNITURE + 'tulong.png', 5224: FURNITURE + 'tulong.png',
+    5125: FURNITURE + 'shuxiang.png', 5126: FURNITURE + 'yuchi.png', 110007: RACK, 110011: RACK,
+  };
+
   const RES = (function () {
     const at = location.href.indexOf('/WebUI/');
 
@@ -67,14 +103,17 @@
     itemWeight: 1,
     grids: freshGrids(),
     items: freshItems(),
-    tabs: { grids: { root: null, ctx: null }, items: { root: null, ctx: null } },
+    tabs: { grids: { root: null, view: null, ctx: null }, items: { root: null, view: null, ctx: null } },
     shown: null,
     timers: {},
     status: { grids: null, items: null },
     resetArmed: null,
+    // Counts up when the item settings change, and when the plugin sends its data, so what was worked out from them is dropped.
+    rev: 0,
+    dataRev: 0,
   };
 
-  const ui = { entry: 'bag:Backpack', level: 0, gq: '', ggrp: 'all', load: 'haul', cat: 1, sub: null, iq: '', shown: SHOWN_STEP, item: null };
+  const ui = { entry: 'bag:Backpack', level: 0, gq: '', ggrp: 'all', load: 'haul', cat: EVERYTHING, sub: null, iq: '', only: false, shown: SHOWN_STEP, item: null };
 
   let ENTRIES = [];
   let ITEMS = [];
@@ -103,17 +142,13 @@
   const itemName = it => it.own || (st.lang === 'zh' ? it.zh : it.en);
   const kg = grams => (grams / 1000).toFixed(grams < 10000 ? 1 : 0);
   const limitKg = limit => limit > 0 ? (limit / 1000).toFixed(1) + ' kg' : tr('no limit');
-  const img = file => file ? '<img src="' + esc(RES + file) + '" loading="lazy" alt="">' : glyph();
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   }
 
-  function glyph() {
-    return '<svg class="pr-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 7V5a5 5 0 0 1 10 0v2"/><rect x="4" y="7" width="16" height="15" rx="3"/><path d="M8 13h8"/></svg>';
-  }
-
   function injectStyle() {
+    L.dress(document);
     if (etk && typeof window.__slpackratCss === 'string') etk.addStyle(document, STYLE_ID, window.__slpackratCss);
   }
 
@@ -159,7 +194,7 @@
       const key = b.cat === 'bags' ? 'bag:' + b.name.en : 'row:' + b.id;
 
       if (!byName.has(key)) {
-        const entry = { key, grp: b.grp, cat: b.cat, name: b.name, icon: b.icon, rows: [] };
+        const entry = { key, grp: b.grp, cat: b.cat, name: b.name, icon: b.icon || PICTURES[b.id] || PICTURES[b.cat], rows: [] };
         byName.set(key, entry);
         ENTRIES.push(entry);
       }
@@ -479,6 +514,7 @@
   // Each change is saved a moment after the last one, so a held + button sends one save.
   function changed(kind) {
     st.status[kind] = { pending: true };
+    st.rev++;
     clearTimeout(st.timers[kind]);
     st.timers[kind] = setTimeout(() => flush(kind), SAVE_MS);
   }
@@ -503,6 +539,7 @@
 
   function setItemWeight(v) {
     st.itemWeight = v;
+    st.rev++;
     clearTimeout(st.timers.iw);
     st.timers.iw = setTimeout(() => flush('iw'), SAVE_MS);
   }
@@ -513,13 +550,15 @@
     if (!isObj(d) || !window.__slpackratData) return;
 
     build(d);
+    st.rev++;
+    st.dataRev++;
     st.carry = isNum(d.carryWeight) ? d.carryWeight : 1;
     st.itemWeight = isNum(d.itemWeight) ? d.itemWeight : 1;
     st.grids = gridsFromFile(d.grids);
     st.items = itemsFromFile(d.itemsFile);
     st.loaded = true;
 
-    if (Array.isArray(d.problems) && d.problems.length) toast(esc(d.problems.join(' ')), true);
+    if (Array.isArray(d.problems) && d.problems.length) toast(d.problems.join(' '), true);
 
     rerender();
   }
@@ -527,37 +566,100 @@
   function saved(kind, ok, msg) {
     st.status[kind] = ok ? null : { error: String(msg || '') };
 
-    if (!ok) toast(esc(msg || tr('Not saved.')), true);
+    if (!ok) toast(msg || tr('Not saved.'), true);
 
     rerender();
   }
 
   // ===== Shared drawing =====
 
-  function stepper(act, value, unit, extra, placeholder) {
-    return '<span class="stp" data-act="' + act + '"' + (extra || '') + '><b data-d="-1">&minus;</b><input value="' + esc(value) + '"' + (placeholder ? ' placeholder="' + esc(placeholder) + '"' : '') + '><b data-d="1">+</b>' + (unit ? '<i>' + unit + '</i>' : '') + '</span>';
+  const el = (tag, cls, text) => L.el(document, tag, cls, text);
+
+  function add(parent, ...nodes) {
+    nodes.forEach(node => parent.appendChild(node));
+
+    return parent;
   }
 
-  // An empty box (a category side that follows the multiplier) steps from start(). Blanking a box that has a start
-  // makes it follow again; any other box left blank or with no number in it changes nothing. The box then shows what
-  // the setting is (defaultValue is the value the last redraw wrote), also after Enter, while it still has focus.
-  function bindStepper(root, act, step, min, max, set, start) {
-    root.querySelectorAll('.stp[data-act="' + act + '"]').forEach(el => {
-      const input = el.querySelector('input');
-      const clamp = v => Math.min(max, Math.max(min, Math.round(v / step) * step));
-      const apply = v => { set(+clamp(v).toFixed(2), el); rerender(); };
-      const shown = () => isNum(parseFloat(input.defaultValue)) ? parseFloat(input.defaultValue) : start ? start() : min;
-      const now = () => isNum(parseFloat(input.value)) ? parseFloat(input.value) : shown();
+  function button(cls, act, text) {
+    const node = el('button', cls, text);
+    node.type = 'button';
+    node.dataset.act = act;
 
-      el.querySelectorAll('b').forEach(b => b.onclick = () => apply(now() + step * +b.dataset.d));
-      input.onchange = () => {
-        if (input.value.trim() === '' && start) { set(null, el); rerender(); }
-        else if (isNum(parseFloat(input.value))) apply(parseFloat(input.value));
-        else rerender();
+    return node;
+  }
 
-        input.value = input.defaultValue;
-      };
-    });
+  function setStyle(node, name, value) {
+    const kept = node.__prStyle || (node.__prStyle = {});
+    if (kept[name] === value) return;
+
+    kept[name] = value;
+    node.style[name] = value;
+  }
+
+  // Works a value out again only when its key is new.
+  const known = {};
+
+  function once(name, key, make) {
+    if (!known[name] || known[name].key !== key) known[name] = { key, value: make() };
+
+    return known[name].value;
+  }
+
+  // What a number box is set to by a typed text: a number inside the limits, null to follow again, or undefined for
+  // no change. Only a box with a start can be blanked to follow; any other text with no number in it changes nothing.
+  function typedValue(text, spec) {
+    if (String(text).trim() === '' && spec.start) return null;
+
+    const v = parseFloat(text);
+
+    return isNum(v) ? inLimits(v, spec) : undefined;
+  }
+
+  function inLimits(v, spec) {
+    return +Math.min(spec.max, Math.max(spec.min, Math.round(v / spec.step) * spec.step)).toFixed(2);
+  }
+
+  // What - (dir -1) and + (dir 1) set. A blank box steps from what is shown, then from its start.
+  function steppedValue(text, shown, dir, spec) {
+    const typed = parseFloat(text);
+    const last = parseFloat(shown);
+    const from = isNum(typed) ? typed : isNum(last) ? last : spec.start ? spec.start() : spec.min;
+
+    return inLimits(from + spec.step * dir, spec);
+  }
+
+  // spec: step, min, max, set(value), and start() for a box that can be blank.
+  function stepper(spec, unit) {
+    const node = el('div', 'ex-step pr-step');
+    const less = button('ex-btn', 'step', '\u2212');
+    const more = button('ex-btn', 'step', '+');
+    less.__arg = -1;
+    more.__arg = 1;
+    node.__spec = spec;
+    node.__box = el('input', 'ex-in');
+    node.__box.inputMode = 'decimal';
+    if (spec.start) node.__box.placeholder = tr('auto');
+    add(node, less, node.__box, more, el('span', 'pr-unit', unit || ''));
+
+    return node;
+  }
+
+  // A box being typed in keeps its text until the setting itself changes.
+  function drawStep(node, value) {
+    const text = value == null ? '' : String(value);
+    const box = node.__box;
+    if (node.__shown === text && (box.value === text || box === document.activeElement)) return;
+
+    node.__shown = text;
+    box.value = text;
+  }
+
+  function setStep(node, value) {
+    if (value !== undefined) node.__spec.set(value);
+
+    rerender();
+    node.__box.value = node.__shown;
   }
 
   // Every word typed has to be somewhere in the texts, in any order, so extra spaces change nothing.
@@ -567,15 +669,26 @@
     return words.every(w => texts.some(s => s && String(s).toLowerCase().includes(w)));
   }
 
-  function toast(html, isWarn) {
+  function searchBox(name, set) {
+    const box = el('input');
+    box.type = 'text';
+    box.__typed = set;
+
+    return { root: add(el('div', 'ex-find'), box), box, name };
+  }
+
+  function drawSearch(find, value, placeholder) {
+    L.attr(find.box, 'placeholder', placeholder);
+    if (find.box.value !== value && find.box !== document.activeElement) find.box.value = value;
+  }
+
+  function toast(text, isWarn) {
     const tab = st.shown && st.tabs[st.shown];
     if (!tab || !tab.root) return;
 
-    const el = document.createElement('div');
-    el.className = 'pr-toast' + (isWarn ? ' warn' : '');
-    el.innerHTML = html;
-    tab.root.appendChild(el);
-    setTimeout(() => el.remove(), TOAST_MS);
+    const node = el('div', 'pr-toast' + (isWarn ? ' warn' : ''), text);
+    tab.root.appendChild(node);
+    setTimeout(() => node.remove(), TOAST_MS);
   }
 
   function footer(kind) {
@@ -592,148 +705,200 @@
   }
 
   // A reset asks for a second click instead of a dialog box.
-  function resetButton(act, label) {
-    const armed = st.resetArmed === act;
-
-    return '<div class="pr-acts"><div class="key-btn danger" data-act="' + act + '">' + (armed ? tr('CLICK AGAIN TO RESET') : label) + '</div></div>';
+  function drawReset(node, act, label) {
+    L.text(node, st.resetArmed === act ? tr('Click again to reset') : label);
   }
 
-  function bindReset(root, act, reset) {
-    const el = root.querySelector('[data-act="' + act + '"]');
-    if (!el) return;
-
-    el.onclick = () => {
-      if (st.resetArmed !== act) {
-        st.resetArmed = act;
-        setTimeout(() => { if (st.resetArmed === act) { st.resetArmed = null; rerender(); } }, RESET_MS);
-        rerender();
-
-        return;
-      }
-
-      st.resetArmed = null;
-      reset();
-      rerender();
-    };
-  }
-
-  // A redraw changes only the parts of the page that differ from what is shown: the lists keep their scroll, the box
-  // being typed in keeps its focus, and the item pictures are not loaded again.
-  function patch(body, html) {
-    const tpl = document.createElement('template');
-    tpl.innerHTML = html;
-
-    const next = tpl.content.firstElementChild;
-    const old = body.firstElementChild;
-
-    if (old && old.tagName === next.tagName) morph(old, next);
-    else { body.textContent = ''; body.appendChild(next); }
-  }
-
-  function morph(old, next) {
-    for (const a of [...old.attributes]) if (!next.hasAttribute(a.name)) old.removeAttribute(a.name);
-
-    let valueChanged = false;
-    for (const a of next.attributes) {
-      if (old.getAttribute(a.name) === a.value) continue;
-      if (a.name === 'value') valueChanged = true;
-      old.setAttribute(a.name, a.value);
-    }
-
-    // The bind functions set the handlers again after each redraw; a node now doing another job must not keep the old ones.
-    if (old.onclick) old.onclick = null;
-    if (old.onchange) old.onchange = null;
-    if (old.oninput) old.oninput = null;
-
-    if (old.tagName === 'INPUT') {
-      const value = next.getAttribute('value') || '';
-      if (old.value !== value && (valueChanged || old !== document.activeElement)) old.value = value;
-      if (old.type === 'checkbox') old.checked = next.hasAttribute('checked');
+  function reset(act) {
+    if (st.resetArmed !== act) {
+      st.resetArmed = act;
+      setTimeout(() => { if (st.resetArmed === act) { st.resetArmed = null; rerender(); } }, RESET_MS);
 
       return;
     }
 
-    let o = old.firstChild;
-    let n = next.firstChild;
+    st.resetArmed = null;
 
-    while (n) {
-      const after = n.nextSibling;
-
-      if (!o) old.appendChild(n);
-      else if (o.nodeType === n.nodeType && (o.nodeType !== 1 || o.tagName === n.tagName)) {
-        if (o.nodeType === 1) morph(o, n);
-        else if (o.nodeValue !== n.nodeValue) o.nodeValue = n.nodeValue;
-        o = o.nextSibling;
-      } else {
-        const gone = o;
-        o = o.nextSibling;
-        old.replaceChild(n, gone);
-      }
-
-      n = after;
-    }
-
-    while (o) {
-      const gone = o;
-      o = o.nextSibling;
-      old.removeChild(gone);
+    if (act === 'reset-grids') {
+      st.grids = freshGrids();
+      changed('grids');
+    } else {
+      st.items = freshItems();
+      changed('items');
+      setItemWeight(1);
     }
   }
 
-  // The editor scrolls back to the top only when it shows something else; a list only when it is filtered another way.
-  function keepScroll(body, sel, key) {
-    const el = body.querySelector(sel);
-    if (!el) return;
+  // A picker of one thing: a chip with a name and a count or a size.
+  function makeChip(act) {
+    const chip = button('ex-chip', act);
+    chip.__name = chip.appendChild(el('span'));
+    chip.__count = chip.appendChild(el('b'));
 
-    if (el.__prKey !== undefined && el.__prKey !== key) el.scrollTop = 0;
-    el.__prKey = key;
+    return chip;
+  }
+
+  function drawChip(chip, arg, name, count, isOn) {
+    chip.__arg = arg;
+    L.text(chip.__name, name);
+    L.text(chip.__count, count);
+    L.cls(chip, 'ex-chip' + (isOn ? ' on' : ''));
   }
 
   function rerender() {
     if (!st.shown) return;
 
-    const tab = st.tabs[st.shown];
+    const kind = st.shown;
+    const tab = st.tabs[kind];
     if (!tab.root) return;
 
-    const body = tab.root;
+    // The fixed words are written once, so another language builds the tab again.
+    if (!tab.view || tab.view.lang !== st.lang) {
+      tab.root.textContent = '';
+      tab.view = kind === 'grids' ? buildGrids() : buildItems();
+      tab.view.lang = st.lang;
+      tab.view.note = el('div', 'ex-note pr-note');
+      add(tab.root, tab.view.win, tab.view.note);
+    }
+
+    const view = tab.view;
+    const isEmpty = st.loaded && kind === 'grids' && !ENTRIES.length;
+    L.show(view.win, st.loaded && !isEmpty);
+    L.show(view.note, !st.loaded || isEmpty);
 
     if (!st.loaded) {
-      patch(body, '<div class="pr"><div class="pr-loading">' + tr("Loading the game's inventories and items...") + '</div></div>');
+      L.text(view.note, tr("Loading the game's inventories and items..."));
       askForData();
 
       return;
     }
 
-    if (st.shown === 'grids') renderGrids(body);
-    else renderItems(body);
+    if (isEmpty) L.text(view.note, tr('No inventories found.'));
+    else if (kind === 'grids') drawGrids(view);
+    else drawItems(view);
 
-    footer(st.shown);
+    footer(kind);
   }
 
   // ===== Inventories =====
 
-  function renderGrids(body) {
-    const entry = ENTRIES.find(e => e.key === ui.entry) || ENTRIES[0];
+  // The inventory picked in the list, and the level of it.
+  const pickedEntry = () => ENTRIES.find(e => e.key === ui.entry) || ENTRIES[0];
+  const pickedRow = () => pickedEntry().rows[ui.level];
 
-    if (!entry) {
-      patch(body, '<div class="pr"><div class="gv-empty">' + tr('No inventories found.') + '</div></div>');
-      return;
-    }
+  function line(label, ...nodes) {
+    return add(el('div', 'ex-line pr-line'), el('span', '', label), ...nodes);
+  }
 
+  function buildGrids() {
+    const v = { win: el('div', 'pr-win') };
+    const side = el('div', 'ex-side pr-side');
+
+    v.scale = stepper({ step: 0.25, min: 0.5, max: 3, set: value => { st.grids.all = value; changed('grids'); } }, 'x');
+    v.scaleBox = add(el('div', 'ex-grp pr-all'), add(el('div', 'ex-two'), el('b', '', tr('All inventories')), el('span', 'ex-soft', tr('Size multiplier'))), v.scale);
+    v.find = searchBox('grids', text => { ui.gq = text; });
+    v.chips = el('div', 'ex-chips');
+    v.list = el('div', 'ex-scroll pr-list');
+    v.none = el('div', 'ex-note', tr('Nothing matches.'));
+    v.reset = button('ex-btn danger pr-reset', 'reset-grids');
+    add(side, v.scaleBox, v.find.root, v.chips, v.list, v.none, v.reset);
+
+    v.icon = el('img');
+    v.name = el('div', 'ex-name');
+    v.sub = el('div', 'ex-soft');
+    v.levels = el('div', 'ex-chips pr-levels');
+    const head = add(el('div', 'pr-head'), add(el('div', 'ex-plate'), v.icon), add(el('div', 'pr-names'), v.name, v.sub), v.levels);
+
+    v.preview = el('div', 'ex-grp pr-preview');
+    v.loads = el('div', 'ex-chips');
+    v.cells = el('b');
+    v.diff = el('span');
+    v.fits = el('span', 'ex-pill');
+    v.stage = el('div', 'pr-stage');
+    v.grid = el('div', 'pr-cells');
+    v.ghost = el('div', 'pr-ghost');
+    v.ghostSize = v.ghost.appendChild(el('em'));
+    v.tiles = el('div', 'pr-tiles');
+    v.canvas = add(el('div', 'pr-canvas'), v.grid, v.tiles, v.ghost);
+    v.verdict = el('b');
+    v.verdictMore = el('span', 'ex-soft');
+    v.load = el('span', 'pr-load');
+    v.loadBar = add(el('div', 'ex-bar'), el('i'));
+    v.loadBox = add(el('div', 'pr-loadbox'), v.load, v.loadBar);
+    add(v.preview,
+      add(el('div', 'ex-h pr-ph'), el('span', '', tr('Preview')), v.loads, el('span', 'pr-gap'), v.cells, v.diff, v.fits),
+      add(v.stage, v.canvas),
+      add(el('div', 'pr-verdict'), add(el('div', 'pr-says'), v.verdict, v.verdictMore), v.loadBox));
+
+    add(v.win, side, add(el('div', 'ex-main pr-main'), head, add(el('div', 'pr-cards'), categoryCard(v), inventoryCard(v)), v.preview));
+
+    return v;
+  }
+
+  // The size of every inventory in the category, and its own multiplier. A blank side follows the multiplier.
+  function categoryCard(v) {
+    const side = name => ({ step: 1, min: 1, max: SIDE_MAX, set: value => setCat(pickedRow().cat, { [name]: value }), start: () => baseOf(pickedRow())[name] });
+
+    v.catName = el('span');
+    v.catCount = el('em');
+    v.catReset = button('ex-btn', 'clear-cat', tr('Reset'));
+    v.catX = stepper({ step: 0.25, min: 0.5, max: 3, set: value => setCat(pickedRow().cat, { x: value }) }, 'x');
+    v.catW = stepper(side('w'));
+    v.catH = stepper(side('h'));
+    v.catBox = el('div', 'ex-grp');
+
+    return add(v.catBox, add(el('div', 'ex-h'), el('em', '', tr('Category')), v.catName, v.catCount, el('span', 'pr-gap'), v.catReset),
+      line(tr('Multiplier'), v.catX), line(tr('Columns'), v.catW), line(tr('Rows'), v.catH));
+  }
+
+  function inventoryCard(v) {
+    const own = (name, spec) => Object.assign(spec, { set: value => setRow(pickedRow().id, { [name]: value }) });
+    const soft = () => el('i', 'ex-soft');
+
+    v.source = el('em');
+    v.rowReset = button('ex-btn', 'clear-row', tr('Reset'));
+    v.w = stepper(own('w', { step: 1, min: 1, max: SIDE_MAX }));
+    v.h = stepper(own('h', { step: 1, min: 1, max: SIDE_MAX }));
+    v.kg = stepper(own('kg', { step: 0.5, min: 0.5, max: 9999 }), 'kg');
+    v.wSoft = soft();
+    v.hSoft = soft();
+    v.kgSoft = soft();
+    v.noLimit = el('i', 'pr-nolimit', tr('No limit'));
+    v.rowBox = el('div', 'ex-grp');
+
+    return add(v.rowBox, add(el('div', 'ex-h'), el('span', '', tr('This inventory')), v.source, el('span', 'pr-gap'), v.rowReset),
+      line(tr('Columns'), v.wSoft, v.w), line(tr('Rows'), v.hSoft, v.h), line(tr('Weight limit'), v.kgSoft, v.noLimit, v.kg));
+  }
+
+  function drawGrids(v) {
+    const entry = pickedEntry();
     ui.entry = entry.key;
     ui.level = Math.min(ui.level, entry.rows.length - 1);
 
-    patch(body, '<div class="pr">' + gridsTop() + '<div class="pr-main"><div class="pr-side">' + entryFinder() + '<div class="lr-list pr-list">' + entryList() + '</div></div>'
-      + '<div class="pr-ed">' + entryEditor(entry) + '</div></div>' + resetButton('reset-grids', tr('RESET ALL INVENTORIES')) + '</div>');
-    keepScroll(body, '.pr-list', ui.ggrp);
-    keepScroll(body, '.pr-ed', entry.key);
-    bindGrids(body, entry);
+    const r = entry.rows[ui.level];
+    const g = gridOf(r.id);
+
+    drawStep(v.scale, st.grids.all.toFixed(2));
+    L.cls(v.scaleBox, 'ex-grp pr-all' + (st.grids.all !== 1 ? ' set' : ''));
+    drawSearch(v.find, ui.gq, tr('Search'));
+    drawFilters(v);
+    drawEntries(v);
+    drawReset(v.reset, 'reset-grids', tr('Reset all inventories'));
+
+    L.img(v.icon, RES + entry.icon);
+    L.text(v.name, nameOf(entry.name));
+    L.text(v.sub, aboutRow(r));
+    drawLevels(v, entry);
+    drawCategory(v, r);
+    drawInventory(v, r, g);
+    drawPreview(v, r, g);
   }
 
   function categoryName(cat) {
     return tr(CATEGORY[cat].en);
   }
 
+  // What the category is set to: its multiplier and its size.
   function catSummary(cat) {
     const rule = catRule(cat);
     const bits = [];
@@ -741,200 +906,330 @@
     if (isNum(rule.x) && rule.x !== 1) bits.push(rule.x.toFixed(2) + 'x');
     if (rule.w || rule.h) bits.push((rule.w || '-') + 'x' + (rule.h || '-'));
 
-    return bits.join(' &middot; ');
+    return bits.join(' \u00b7 ');
   }
 
-  function gridsTop() {
-    const g = st.grids;
+  function drawFilters(v) {
+    const n = { all: ENTRIES.length, bag: 0, vehicle: 0, storage: 0, chg: 0 };
 
-    return '<div class="pr-top"><div class="pr-top-l"><div class="pr-top-t">' + tr('SIZE MULTIPLIER') + '</div>'
-      + '<div class="pr-scale' + (g.all !== 1 ? ' chg' : '') + '"><span>' + tr('All inventories') + '</span>' + stepper('scale', g.all.toFixed(2), 'x') + '</div>'
-      + '<em>' + tr('Each category below can have its own multiplier.') + '</em></div><div class="pr-top-r"><span>' + tr('Preview') + '</span><div class="pr-seg">'
-      + Object.keys(LOADS).map(k => '<span data-load="' + k + '"' + (ui.load === k ? ' class="on"' : '') + '>' + tr(LOADS[k].en) + '</span>').join('') + '</div></div></div>';
-  }
+    for (const e of ENTRIES) {
+      n[e.grp]++;
+      if (isEntryChanged(e)) n.chg++;
+    }
 
-  function entryFinder() {
-    const count = grp => ENTRIES.filter(e => grp === 'all' || (grp === 'chg' ? isEntryChanged(e) : e.grp === grp)).length;
-    const chip = (k, label) => '<span data-grp="' + k + '"' + (ui.ggrp === k ? ' class="on"' : '') + '>' + label + ' <i>' + count(k) + '</i></span>';
-
-    return '<input class="q pr-q" placeholder="' + tr('Search') + '" value="' + esc(ui.gq) + '">'
-      + '<div class="lr-chips pr-chips">' + chip('all', tr('All')) + chip('bag', tr('Bags')) + chip('vehicle', tr('Vehicles')) + chip('storage', tr('Storage')) + chip('chg', tr('Changed')) + '</div>';
+    const chips = [['all', tr('All')], ['bag', tr('Bags')], ['vehicle', tr('Vehicles')], ['storage', tr('Storage')], ['chg', tr('Changed')]];
+    L.list(v.chips, chips, c => c[0], () => makeChip('filter'), (chip, c) => drawChip(chip, c[0], c[1], n[c[0]], ui.ggrp === c[0]));
   }
 
   function entryMatches(e) {
     if (ui.ggrp === 'chg' && !isEntryChanged(e)) return false;
     if (ui.ggrp !== 'all' && ui.ggrp !== 'chg' && e.grp !== ui.ggrp) return false;
-    return matchesSearch(entryTexts(e), ui.gq);
+    return matchesSearch(e.texts || (e.texts = entryTexts(e)), ui.gq);
   }
 
   // Every name a search looks in: the inventory's and its furniture's, in English, Chinese and the pack's language.
   const nameTexts = n => [n.en, n.zh, n.own];
   const entryTexts = e => [...nameTexts(e.name), ...e.rows.flatMap(r => (r.pieces || []).flatMap(nameTexts))];
 
-  function entryList() {
-    let out = '';
-    let grp = '';
+  // Each category's name goes above its inventories.
+  function drawEntries(v) {
+    const rows = [];
+    let cat = '';
 
-    for (const e of ENTRIES.filter(entryMatches)) {
-      if (e.cat !== grp) {
-        const sum = catSummary(e.cat);
-        out += '<div class="pr-grp" data-entry="' + esc(e.key) + '">' + categoryName(e.cat) + (sum ? '<i>' + sum + '</i>' : '') + '</div>';
-      }
+    for (const e of ENTRIES) {
+      if (!entryMatches(e)) continue;
+      if (e.cat !== cat) rows.push({ key: 'cat:' + e.cat, cat: e.cat, first: e.key });
 
-      grp = e.cat;
-      const r = e.rows[0];
-      const g = gridOf(r.id);
-      const isChanged = isEntryChanged(e);
-      const size = g.w === g.gameW && g.h === g.gameH ? g.w + 'x' + g.h : '<s>' + g.gameW + 'x' + g.gameH + '</s> ' + g.w + 'x' + g.h;
-      const sub = e.rows.length > 1 ? counted('{0} level', '{0} levels', e.rows.length) : r.npieces > 1 ? counted('{0} piece', '{0} pieces', r.npieces) : r.npieces === 1 ? nameOf(r.pieces[0]) : '';
-
-      out += '<div class="ab pr-ab' + (e.key === ui.entry ? ' sel' : '') + '" data-entry="' + esc(e.key) + '">' + img(e.icon)
-        + '<div><div class="nm">' + esc(nameOf(e.name)) + '</div><div class="mt"><span class="lvn">' + size + '</span><span>' + limitKg(g.limit) + '</span><span class="pr-sub">' + esc(sub) + '</span></div></div>'
-        + (isChanged ? '<span class="pip chg">' + tr('CHANGED') + '</span>' : '<span></span>') + '</div>';
+      cat = e.cat;
+      rows.push({ key: e.key, entry: e });
     }
 
-    return out || '<div class="gv-empty">' + tr('Nothing matches.') + '</div>';
+    L.show(v.list, rows.length > 0);
+    L.show(v.none, !rows.length);
+    L.list(v.list, rows, row => row.key, row => row.entry ? makeEntry() : makeGroup(), (node, row) => row.entry ? drawEntry(node, row.entry) : drawGroup(node, row));
   }
 
-  function entryEditor(e) {
-    const r = e.rows[ui.level];
+  function makeGroup() {
+    const node = el('div', 'pr-group');
+    node.dataset.act = 'entry';
+    node.__name = node.appendChild(el('span'));
+    node.__sum = node.appendChild(el('b'));
+
+    return node;
+  }
+
+  function drawGroup(node, row) {
+    node.__arg = row.first;
+    L.text(node.__name, categoryName(row.cat));
+    L.text(node.__sum, catSummary(row.cat));
+  }
+
+  function makeEntry() {
+    const node = el('div');
+    node.dataset.act = 'entry';
+    node.__img = el('img');
+    node.__img.loading = 'lazy';
+    node.__name = el('b');
+    node.__old = el('s');
+    node.__size = el('span');
+    node.__kg = el('span');
+    node.__more = el('span');
+
+    return add(node, node.__img, add(el('div', 'pr-names'), node.__name, add(el('div', 'pr-meta'), node.__old, node.__size, node.__kg, node.__more)));
+  }
+
+  function drawEntry(node, e) {
+    const r = e.rows[0];
     const g = gridOf(r.id);
-    const own = st.grids.rows[r.id] || {};
-    const scale = gridScale(r.cat);
-    const rule = catRule(r.cat);
-    const cells = g.w * g.h;
-    const gameCells = g.gameW * g.gameH;
-    const diff = Math.round((cells / gameCells - 1) * 100);
-    const fits = g.w <= 16 && g.h <= 12;
-    const shownPieces = r.pieces.slice(0, 4).map(nameOf).join(tr(', '));
-    const pieces = !r.npieces ? '' : r.npieces > 4 ? tr('{0} and {1} more', shownPieces, r.npieces - 4) : shownPieces;
-    const levels = e.rows.length > 1 ? '<div class="pr-levels">' + e.rows.map((x, i) => { const xg = gridOf(x.id); return '<span data-level="' + i + '"' + (i === ui.level ? ' class="on"' : '') + '>' + tr('Level {0}', i + 1) + ' <i>' + xg.w + 'x' + xg.h + '</i></span>'; }).join('') + '</div>' : '';
-    const ownCat = isNum(rule.x) && rule.x !== 1;
-    const from = own.w || own.h ? tr('Custom') : rule.w || rule.h ? tr('Category size')
-      : scale !== 1 ? (ownCat ? tr('Category multiplier ({0}x)', scale.toFixed(2)) : tr('All multiplier ({0}x)', scale.toFixed(2))) : tr('Default');
-    const accept = r.accept ? itemCatName(r.accept) : null;
+    const isResized = g.w !== g.gameW || g.h !== g.gameH;
 
-    return '<div class="pr-ed-h">' + img(e.icon) + '<div><div class="pr-ed-t">' + esc(nameOf(e.name)) + '</div><div class="pr-ed-s">' + categoryName(r.cat) + (pieces ? ' &middot; ' + tr('Used by {0}', esc(pieces)) : '')
-      + (accept ? ' &middot; ' + tr('{0} only', esc(accept)) : '') + '</div></div>' + levels + '</div>'
-      + inventoryCatEditor(r)
-      + '<div class="pr-ctl"><div class="pr-ctl-t">' + tr('This inventory') + '</div><div><label>' + tr('Columns') + '</label>' + stepper('w', g.w, '', ' data-id="' + r.id + '"') + '</div>'
-      + '<div><label>' + tr('Rows') + '</label>' + stepper('h', g.h, '', ' data-id="' + r.id + '"') + '</div>'
-      + '<div><label>' + tr('Weight limit') + '</label>' + (g.gameLimit > 0 || own.kg != null ? stepper('kg', (g.limit / 1000).toFixed(1), 'kg', ' data-id="' + r.id + '"') : '<span class="pr-nolimit">' + tr('No limit') + '</span>') + '</div>'
-      + '<div class="pr-from"><label>' + tr('Source') + '</label><b>' + from + '</b>' + (g.hasOverride ? '<a data-act="clear-row" data-id="' + r.id + '">' + tr('Reset') + '</a>' : '') + '</div>'
-      + '<div class="pr-stat">' + counted('<b>{0}</b> cell', '<b>{0}</b> cells', cells) + ' <span class="' + (diff > 0 ? 'up' : diff < 0 ? 'down' : '') + '">' + (diff === 0 ? tr('(default)') : (diff > 0 ? '+' : '') + diff + '%') + '</span>'
-      + '<div class="pr-fit ' + (fits ? 'ok' : 'warn') + '">' + (fits ? tr('Fits on a 1080p screen') : tr('May need scrolling at 1080p')) + '</div></div></div>'
-      + gridPreview(r, g);
+    node.__arg = e.key;
+    L.cls(node, 'ex-row act pr-entry' + (e.key === ui.entry ? ' on' : ''));
+    L.img(node.__img, RES + e.icon);
+    L.text(node.__name, nameOf(e.name));
+    L.text(node.__old, isResized ? g.gameW + 'x' + g.gameH : '');
+    L.text(node.__size, g.w + 'x' + g.h);
+    L.cls(node.__size, isResized ? 'pr-new' : '');
+    L.text(node.__kg, limitKg(g.limit));
+    L.cls(node.__kg, g.limit !== g.gameLimit ? 'pr-new' : '');
+    L.text(node.__more, e.rows.length > 1 ? counted('{0} level', '{0} levels', e.rows.length) : r.npieces > 1 ? counted('{0} piece', '{0} pieces', r.npieces) : r.npieces === 1 ? nameOf(r.pieces[0]) : '');
   }
 
-  // The category's own size for every inventory in it, and its own multiplier. A blank side follows the multiplier.
-  function inventoryCatEditor(r) {
+  function aboutRow(r) {
+    const some = r.pieces.slice(0, 4).map(nameOf).join(tr(', '));
+    const bits = [categoryName(r.cat)];
+
+    if (r.npieces) bits.push(tr('Used by {0}', r.npieces > 4 ? tr('{0} and {1} more', some, r.npieces - 4) : some));
+    if (r.accept) bits.push(tr('{0} only', itemCatName(r.accept)));
+
+    return bits.join(' \u00b7 ');
+  }
+
+  function drawLevels(v, entry) {
+    const levels = entry.rows.length > 1 ? entry.rows : [];
+
+    L.show(v.levels, levels.length > 0);
+    L.list(v.levels, levels, r => r.id, () => makeChip('level'), (chip, r, i) => {
+      const g = gridOf(r.id);
+      drawChip(chip, i, tr('Level {0}', i + 1), g.w + 'x' + g.h, i === ui.level);
+    });
+  }
+
+  function drawCategory(v, r) {
     const rule = catRule(r.cat);
-    const n = ENTRIES.filter(e => e.cat === r.cat).length;
     const isSet = Object.keys(rule).length > 0;
-    const auto = tr('auto');
 
-    return '<div class="pr-ctl pr-catctl' + (isSet ? ' chg' : '') + '"><div class="pr-ctl-t">' + tr('Category') + '<b>' + categoryName(r.cat) + '</b><i>' + counted('{0} inventory', '{0} inventories', n) + '</i></div>'
-      + '<div><label>' + tr('Multiplier') + '</label>' + stepper('cx', (isNum(rule.x) ? rule.x : 1).toFixed(2), 'x') + '</div>'
-      + '<div><label>' + tr('Columns') + '</label>' + stepper('cw', rule.w || '', '', '', auto) + '</div>'
-      + '<div><label>' + tr('Rows') + '</label>' + stepper('ch', rule.h || '', '', '', auto) + '</div>'
-      + (isSet ? '<div class="pr-from"><label>&nbsp;</label><a data-act="clear-cat">' + tr('Reset') + '</a></div>' : '') + '</div>';
+    L.cls(v.catBox, 'ex-grp' + (isSet ? ' set' : ''));
+    L.text(v.catName, categoryName(r.cat));
+    L.text(v.catCount, counted('{0} inventory', '{0} inventories', ENTRIES.filter(e => e.cat === r.cat).length));
+    L.show(v.catReset, isSet);
+    drawStep(v.catX, (isNum(rule.x) ? rule.x : 1).toFixed(2));
+    drawStep(v.catW, rule.w || '');
+    drawStep(v.catH, rule.h || '');
   }
 
-  // A fixed box, like the Items tab: the editor never needs its own scrollbar and the grid is never shrunk by a guess at the window.
-  function gridPreview(r, g) {
-    const box = { w: 700, h: 240 };
-    const cell = Math.max(8, Math.min(36, Math.floor(box.w / Math.max(g.w, g.gameW)), Math.floor(box.h / Math.max(g.h, g.gameH))));
-    const load = sampleLoad(ui.load).filter(it => !r.accept || it.cat === r.accept);
-    const { placed, left } = pack(g.w, g.h, load);
-    const grams = placed.reduce((sum, p) => sum + gramsOf(p.it).g, 0);
-    const shrunk = g.w < g.gameW || g.h < g.gameH;
-    const free = g.w * g.h - placed.reduce((s, p) => s + p.w * p.h, 0);
-    let tiles = '';
+  // Where the inventory's size comes from.
+  function sourceOf(r) {
+    const own = st.grids.rows[r.id] || {};
+    const rule = catRule(r.cat);
+    const scale = gridScale(r.cat);
 
-    for (const p of placed) {
-      tiles += '<div class="pr-it" style="left:' + p.x * cell + 'px;top:' + p.y * cell + 'px;width:' + p.w * cell + 'px;height:' + p.h * cell + 'px" title="' + esc(itemName(p.it)) + ' ' + p.w + 'x' + p.h + '">' + img(p.it.icon) + '</div>';
-    }
+    if (own.w || own.h) return tr('Custom');
+    if (rule.w || rule.h) return tr('Category size');
+    if (scale === 1) return tr('Default');
 
-    const ghost = '<div class="pr-ghost" style="width:' + g.gameW * cell + 'px;height:' + g.gameH * cell + 'px"><em>' + tr('default {0}', g.gameW + 'x' + g.gameH) + '</em></div>';
-    const weightBar = g.limit > 0 ? '<div class="pr-wbar"><span>' + kg(grams) + ' / ' + (g.limit / 1000).toFixed(1) + ' kg</span><i style="width:' + Math.min(100, grams / g.limit * 100) + '%"' + (grams > g.limit ? ' class="over"' : '') + '></i></div>' : '';
-    const verdict = !load.length ? tr('Empty.')
-      : left.length ? '<b class="warn">' + counted("{0} of {1} items doesn't fit.", "{0} of {1} items don't fit.", left.length, load.length) + '</b> ' + (shrunk ? tr('In a game, they go into the shopping bags in the living room.') : '')
-      : '<b class="ok">' + counted('{0} item fits.', 'All {0} items fit.', load.length) + '</b> ' + counted('{0} cell free.', '{0} cells free.', free);
-
-    return '<div class="pr-pv"><div class="pr-pv-c" style="max-height:' + (box.h + 24) + 'px"><div class="pr-canvas" style="width:' + Math.max(g.w, g.gameW) * cell + 'px;height:' + Math.max(g.h, g.gameH) * cell + 'px">'
-      + '<div class="pr-cells" style="width:' + g.w * cell + 'px;height:' + g.h * cell + 'px;background-size:' + cell + 'px ' + cell + 'px"></div>' + ghost + tiles + '</div></div>'
-      + '<div class="pr-pv-f"><div>' + verdict + '</div>' + weightBar + '</div></div>';
+    return isNum(rule.x) && rule.x !== 1 ? tr('Category multiplier ({0}x)', scale.toFixed(2)) : tr('All multiplier ({0}x)', scale.toFixed(2));
   }
 
-  function bindGrids(body, entry) {
-    const r = entry.rows[ui.level];
-    const q = body.querySelector('.pr-q');
+  function drawInventory(v, r, g) {
+    const own = st.grids.rows[r.id] || {};
+    const hasLimit = g.gameLimit > 0 || own.kg != null;
+    const was = (now, game) => now === game ? '' : tr('default {0}', game);
 
-    q.oninput = () => { ui.gq = q.value; body.querySelector('.pr-list').innerHTML = entryList(); bindEntries(body); };
-    body.querySelectorAll('[data-grp]').forEach(el => el.onclick = () => { ui.ggrp = el.dataset.grp; rerender(); });
-    body.querySelectorAll('[data-load]').forEach(el => el.onclick = () => { ui.load = el.dataset.load; rerender(); });
-    body.querySelectorAll('[data-level]').forEach(el => el.onclick = () => { ui.level = +el.dataset.level; rerender(); });
-    bindEntries(body);
-    bindStepper(body, 'scale', 0.25, 0.5, 3, v => { st.grids.all = v; changed('grids'); });
-    bindStepper(body, 'cx', 0.25, 0.5, 3, v => setCat(r.cat, { x: v }));
-    bindStepper(body, 'cw', 1, 1, 30, v => setCat(r.cat, { w: v }), () => baseOf(r).w);
-    bindStepper(body, 'ch', 1, 1, 30, v => setCat(r.cat, { h: v }), () => baseOf(r).h);
-    bindStepper(body, 'w', 1, 1, 30, v => setRow(r.id, { w: v }));
-    bindStepper(body, 'h', 1, 1, 30, v => setRow(r.id, { h: v }));
-    bindStepper(body, 'kg', 0.5, 0.5, 9999, v => setRow(r.id, { kg: v }));
-
-    const clear = body.querySelector('[data-act=clear-row]');
-    if (clear) clear.onclick = () => { delete st.grids.rows[r.id]; changed('grids'); rerender(); };
-
-    const clearCat = body.querySelector('[data-act=clear-cat]');
-    if (clearCat) clearCat.onclick = () => { delete st.grids.cats[r.cat]; changed('grids'); rerender(); };
-
-    bindReset(body, 'reset-grids', () => { st.grids = freshGrids(); changed('grids'); });
+    L.cls(v.rowBox, 'ex-grp' + (g.hasOverride ? ' set' : ''));
+    L.text(v.source, sourceOf(r));
+    L.show(v.rowReset, g.hasOverride);
+    drawStep(v.w, g.w);
+    drawStep(v.h, g.h);
+    L.text(v.wSoft, was(g.w, g.gameW));
+    L.text(v.hSoft, was(g.h, g.gameH));
+    L.show(v.kg, hasLimit);
+    L.show(v.noLimit, !hasLimit);
+    if (hasLimit) drawStep(v.kg, (g.limit / 1000).toFixed(1));
+    L.text(v.kgSoft, hasLimit && g.limit !== g.gameLimit ? tr('default {0}', limitKg(g.gameLimit)) : '');
   }
 
-  function bindEntries(body) {
-    body.querySelectorAll('[data-entry]').forEach(el => el.onclick = () => { ui.entry = el.dataset.entry; ui.level = 0; rerender(); });
+  function drawPreview(v, r, g) {
+    L.list(v.loads, Object.keys(LOADS), k => k, () => makeChip('load'), (chip, k) => drawChip(chip, k, tr(LOADS[k].en), '', ui.load === k));
+
+    const cells = g.w * g.h;
+    const diff = Math.round((cells / (g.gameW * g.gameH) - 1) * 100);
+    const fits = g.w <= 16 && g.h <= 12;
+
+    L.text(v.cells, counted('{0} cell', '{0} cells', cells));
+    L.text(v.diff, diff === 0 ? tr('(default)') : (diff > 0 ? '+' : '') + diff + '%');
+    L.cls(v.diff, diff > 0 ? 'ex-good' : diff < 0 ? 'ex-bad' : 'ex-soft');
+    L.text(v.fits, fits ? tr('Fits on a 1080p screen') : tr('May need scrolling at 1080p'));
+    L.cls(v.fits, 'ex-pill ' + (fits ? 'good' : 'warn'));
+
+    const cell = Math.max(8, Math.min(36, Math.floor(STAGE.w / Math.max(g.w, g.gameW)), Math.floor(STAGE.h / Math.max(g.h, g.gameH))));
+    const packed = once('packed', [r.id, g.w, g.h, ui.load, st.rev].join(), () => {
+      const load = sampleLoad(ui.load).filter(it => !r.accept || it.cat === r.accept);
+
+      return Object.assign(pack(g.w, g.h, load), { count: load.length });
+    });
+
+    placeBox(v.canvas, 0, 0, Math.max(g.w, g.gameW) * cell, Math.max(g.h, g.gameH) * cell);
+    placeBox(v.grid, 0, 0, g.w * cell, g.h * cell);
+    setStyle(v.grid, 'backgroundSize', cell + 'px ' + cell + 'px');
+    placeBox(v.ghost, 0, 0, g.gameW * cell, g.gameH * cell);
+    L.text(v.ghostSize, tr('default {0}', g.gameW + 'x' + g.gameH));
+    L.list(v.tiles, packed.placed, p => p.it.id, () => add(el('div', 'pr-it'), el('img')), (node, p) => {
+      placeBox(node, p.x * cell, p.y * cell, p.w * cell, p.h * cell);
+      L.img(node.firstChild, RES + p.it.icon);
+    });
+
+    drawVerdict(v, g, packed);
+  }
+
+  function placeBox(node, x, y, w, h) {
+    setStyle(node, 'left', x + 'px');
+    setStyle(node, 'top', y + 'px');
+    setStyle(node, 'width', w + 'px');
+    setStyle(node, 'height', h + 'px');
+  }
+
+  function drawVerdict(v, g, packed) {
+    const grams = packed.placed.reduce((sum, p) => sum + gramsOf(p.it).g, 0);
+    const free = g.w * g.h - packed.placed.reduce((sum, p) => sum + p.w * p.h, 0);
+    const left = packed.left.length;
+    const isShrunk = g.w < g.gameW || g.h < g.gameH;
+
+    L.text(v.verdict, !packed.count ? tr('Empty.') : left ? counted("{0} of {1} items doesn't fit.", "{0} of {1} items don't fit.", left, packed.count) : counted('{0} item fits.', 'All {0} items fit.', packed.count));
+    L.cls(v.verdict, !packed.count ? '' : left ? 'ex-warn' : 'ex-good');
+    L.text(v.verdictMore, left ? (isShrunk ? tr('In a game, they go into the shopping bags in the living room.') : '') : counted('{0} cell free.', '{0} cells free.', free));
+
+    L.show(v.loadBox, g.limit > 0);
+    if (!(g.limit > 0)) return;
+
+    const isOver = grams > g.limit;
+    L.text(v.load, kg(grams) + ' / ' + (g.limit / 1000).toFixed(1) + ' kg');
+    L.cls(v.load, 'pr-load' + (isOver ? ' ex-bad' : ''));
+    L.cls(v.loadBar, 'ex-bar' + (isOver ? ' bad' : ''));
+    L.bar(v.loadBar, grams / g.limit);
   }
 
   // ===== Items =====
 
-  function catItems() {
-    return ITEMS.filter(it => it.cat === ui.cat && (ui.sub == null || it.sub === ui.sub));
+  function buildItems() {
+    const v = { win: el('div', 'pr-win') };
+
+    v.cats = el('div', 'ex-scroll pr-list');
+    v.reset = button('ex-btn danger pr-reset', 'reset-items');
+    const side = add(el('div', 'ex-side pr-catside'), v.cats, v.reset);
+
+    v.icon = el('img');
+    v.name = el('div', 'ex-name');
+    v.sub = el('div', 'ex-soft');
+    v.legend = el('div', 'pr-legend');
+    v.sizes = el('div', 'pr-sizes');
+    v.ruleBox = el('div', 'ex-grp');
+    v.sizeLabel = el('span');
+    v.allPick = sizePicker('all-size', [['', tr('Default')], ['one', '1x1', 1, 1], ['half', tr('Half size')]]);
+    v.rulePick = sizePicker('rule-size', itemSizes());
+    v.allWeight = stepper({ step: 0.05, min: 0.1, max: 3, set: setItemWeight }, 'x');
+    v.ruleWeight = stepper({ step: 0.05, min: 0, max: 5, set: value => setPickedRule({ x: value }) }, 'x');
+    v.ruleReset = button('ex-btn', 'clear-weight', tr('Reset'));
+    v.hint = el('div', 'ex-soft', tr('Category and item settings override these.'));
+    add(v.ruleBox, add(el('div', 'ex-h'), v.sizeLabel), v.allPick, v.rulePick, line(tr('Weight'), v.ruleReset, v.allWeight, v.ruleWeight), v.hint);
+
+    v.find = searchBox('items', text => { ui.iq = text; ui.shown = SHOWN_STEP; });
+    v.chips = el('div', 'ex-chips');
+    v.scroll = el('div', 'ex-scroll pr-scroll');
+    v.items = v.scroll.appendChild(el('div', 'pr-items'));
+    v.none = el('div', 'ex-note', tr('Nothing matches.'));
+
+    if (window.IntersectionObserver) {
+      v.more = L.grow(v.scroll, () => {
+        if (ui.shown >= shownItems().length) return;
+
+        ui.shown += SHOWN_STEP;
+        rerender();
+      });
+    }
+
+    const head = add(el('div', 'pr-head'), add(el('div', 'ex-plate'), v.icon), add(el('div', 'pr-names'), v.name, v.sub, v.sizes, v.legend));
+    const main = add(el('div', 'ex-main pr-main'), head, v.ruleBox, add(el('div', 'pr-findrow'), v.find.root, v.chips), v.scroll, v.none);
+
+    v.det = el('div', 'ex-det pr-det');
+    v.pickOne = el('div', 'ex-note', tr('Click an item to change its size or weight.'));
+    v.item = el('div', 'ex-scroll pr-item');
+    add(v.det, v.pickOne, buildItem(v));
+    add(v.win, side, main, v.det);
+
+    return v;
   }
 
-  function renderItems(body) {
-    const item = ui.item != null ? itemById.get(ui.item) : null;
-    if (!item) ui.item = null;
+  function buildItem(v) {
+    v.itIcon = el('img');
+    v.itName = el('div', 'ex-name');
+    v.itSub = el('div', 'ex-soft');
+    v.itPick = sizePicker('item-size', itemSizes());
+    v.chain = el('div', 'pr-chain');
+    v.itWeight = stepper({ step: 0.1, min: 0, max: 500, set: value => setRule('ids', ui.item, { g: Math.round(value * 1000) }) }, 'kg');
+    v.itReset = button('ex-btn', 'clear-item-weight', tr('Reset'));
+    v.itGame = el('div', 'ex-soft');
+    v.holds = el('div', 'pr-holds');
+    v.holdsCount = el('b', 'ex-name');
+    v.holdsWhy = el('span', 'ex-soft');
+    v.holdsPicture = el('canvas');
 
-    patch(body, '<div class="pr">' + itemsTop() + '<div class="pr-main items"><div class="pr-side"><div class="lr-list pr-cats">' + catList() + '</div></div><div class="pr-ed">' + catEditor() + '</div></div>'
-      + resetButton('reset-items', tr('RESET ALL ITEMS')) + (item ? itemEditor(item) : '') + '</div>');
-    keepScroll(body, '.pr-ed', ui.cat + '|' + ui.sub);
-    keepScroll(body, '.pr-tiles', ui.cat + '|' + ui.sub + '|' + ui.iq);
-    holdRow(body);
-    bindItems(body, item);
+    return add(v.item,
+      add(el('div', 'ex-dtop'), add(el('div', 'ex-plate'), v.itIcon), add(el('div', 'pr-names'), v.itName, v.itSub)),
+      el('div', 'ex-h', tr('Size')), v.itPick, el('div', 'ex-soft', tr('Size source')), v.chain,
+      add(el('div', 'ex-h'), el('span', '', tr('Weight')), el('span', 'pr-gap'), v.itReset, v.itWeight), v.itGame,
+      add(v.holds, el('div', 'ex-h', tr('Fits in a level 1 backpack')), add(el('div', 'pr-count'), v.holdsCount, v.holdsWhy), v.holdsPicture));
   }
 
-  function itemsTop() {
-    const s = st.items;
-    const counts = sizeCounts(ITEMS);
-    const total = ITEMS.length;
-    const bar = counts.slice(0, 6).map(([k, n], i) => '<i class="c' + i + '" style="width:' + (n / total * 100) + '%" title="' + k + ': ' + n + '"></i>').join('');
-    const legend = counts.slice(0, 5).map(([k, n], i) => '<span><u class="c' + i + '"></u>' + k + ' <b>' + n.toLocaleString() + '</b></span>').join('');
-
-    const toggle = (act, on) => '<label class="setting-toggle"><input type="checkbox" data-act="' + act + '"' + (on ? ' checked' : '') + '><span class="track"></span><span class="knob"></span></label>';
-
-    return '<div class="pr-top"><div class="pr-top-l"><div class="pr-big' + (s.allOne || s.allHalf ? ' on' : '') + '"><div><div class="pr-sws"><b>' + tr('All items 1x1') + '</b>' + toggle('all-one', s.allOne)
-      + '<b>' + tr('All items half size') + '</b>' + toggle('all-half', s.allHalf) + '</div><span>' + tr('Category and item settings below override these.') + '</span></div></div>'
-      + '<div class="pr-scale' + (st.itemWeight !== 1 ? ' chg' : '') + '"><span>' + tr('Item weight') + '</span>' + stepper('iw', st.itemWeight.toFixed(2), 'x') + '</div></div>'
-      + '<div class="pr-dist"><div class="pr-dist-t">' + counted('Item sizes ({0} item)', 'Item sizes ({0} items)', total) + '</div><div class="pr-dist-bar">' + bar + '</div><div class="pr-dist-l">' + legend + '</div></div></div>';
+  function itemSizes() {
+    return [['', tr('Default')]].concat(SIZE_CHOICES.map(([w, h]) => [w + 'x' + h, w + 'x' + h, w, h]));
   }
 
-  function ruleChip(rule) {
-    const bits = [];
-    if (rule && rule.size) bits.push(rule.size[0] + 'x' + rule.size[1]);
-    if (rule && rule.x != null) bits.push(rule.x.toFixed(2) + 'x kg');
+  // One button for each size, with its cells drawn.
+  function sizePicker(act, sizes) {
+    const box = el('div', 'pr-szs');
 
-    return bits.length ? '<span class="pip chg">' + bits.join(' &middot; ') + '</span>' : '<span></span>';
+    box.__sizes = sizes.map(([value, name, w, h]) => {
+      const node = button('pr-sz', act);
+      node.__arg = value;
+
+      if (w) {
+        const cells = node.appendChild(el('i'));
+        cells.style.width = w * PICK_CELL + 'px';
+        cells.style.height = h * PICK_CELL + 'px';
+      }
+
+      node.appendChild(el('span', '', name));
+      box.appendChild(node);
+
+      return node;
+    });
+
+    return box;
+  }
+
+  function drawPicker(box, value) {
+    box.__sizes.forEach(node => L.cls(node, 'pr-sz' + (node.__arg === value ? ' on' : '')));
+  }
+
+  const sizeOfText = text => text ? text.split('x').map(Number) : null;
+
+  // The rule of the category or food group picked on the left. All items has none; its settings are the switches.
+  const pickedRule = () => (ui.sub == null ? st.items.cats[ui.cat] : st.items.subs[ui.sub]) || {};
+
+  function setPickedRule(patch) {
+    if (ui.sub == null) setRule('cats', ui.cat, patch);
+    else setRule('subs', ui.sub, patch);
   }
 
   function itemCatName(cat) {
@@ -945,75 +1240,209 @@
     return SUBS[sub] ? nameOf(SUBS[sub]) : tr('Other');
   }
 
-  function catList() {
-    const byCat = new Map();
-    for (const it of ITEMS) byCat.set(it.cat, (byCat.get(it.cat) || 0) + 1);
+  const allItemsName = () => tr('All items');
 
-    let out = '';
+  // How many items are in each category and food group, most first, with a picture of one of them.
+  function itemGroups() {
+    return once('groups', st.dataRev, () => {
+      const cats = new Map();
+      const subs = new Map();
+      const count = (map, key, it) => {
+        const seen = map.get(key);
+        if (seen) seen.n++;
+        else map.set(key, { n: 1, icon: it.icon });
+      };
 
-    for (const [cat, n] of [...byCat.entries()].sort((a, b) => b[1] - a[1])) {
-      out += '<div class="pr-cat' + (ui.cat === cat && ui.sub == null ? ' sel' : '') + '" data-cat="' + cat + '"><span class="nm">' + esc(itemCatName(cat)) + '</span><span class="n">' + n.toLocaleString() + '</span>' + ruleChip(st.items.cats[cat]) + '</div>';
+      for (const it of ITEMS) {
+        count(cats, it.cat, it);
+        if (it.cat === FOOD) count(subs, it.sub, it);
+      }
 
-      if (cat === 1 && ui.cat === 1) out += foodSubs();
+      const list = map => [...map.entries()].sort((a, b) => b[1].n - a[1].n);
+
+      return { cats: list(cats), subs: list(subs) };
+    });
+  }
+
+  const pickedItems = () => once('picked', [ui.cat, ui.sub, st.dataRev].join(), () => ui.cat === EVERYTHING ? ITEMS : ITEMS.filter(it => it.cat === ui.cat && (ui.sub == null || it.sub === ui.sub)));
+
+  const hasOwnRule = it => !!st.items.ids[it.id];
+
+  const shownItems = () => once('shown', [ui.cat, ui.sub, ui.only, ui.iq.toLowerCase(), st.dataRev, ui.only ? st.rev : 0].join('|'), () =>
+    pickedItems().filter(it => (!ui.only || hasOwnRule(it)) && (!ui.iq || matchesSearch([it.texts || (it.texts = nameTexts(it).filter(Boolean).join('\n').toLowerCase())], ui.iq))));
+
+  function drawItems(v) {
+    const item = ui.item != null ? itemById.get(ui.item) : null;
+    if (!item) ui.item = null;
+
+    drawCats(v);
+    drawReset(v.reset, 'reset-items', tr('Reset all items'));
+    drawPicked(v);
+    drawTiles(v);
+    L.show(v.pickOne, !item);
+    L.show(v.item, !!item);
+    if (item) drawItem(v, item);
+  }
+
+  const ruleText = rule => !rule ? '' : [rule.size ? rule.size.join('x') : '', rule.x != null ? rule.x.toFixed(2) + 'x kg' : ''].filter(Boolean).join(' \u00b7 ');
+
+  function drawCats(v) {
+    const groups = itemGroups();
+    const rows = [{ cat: EVERYTHING, sub: null, name: allItemsName(), n: ITEMS.length, icon: ALL_PICTURE, rule: allText() }];
+
+    for (const [cat, g] of groups.cats) {
+      rows.push({ cat, sub: null, name: itemCatName(cat), n: g.n, icon: g.icon, rule: ruleText(st.items.cats[cat]) });
+      if (cat === FOOD && ui.cat === FOOD) groups.subs.forEach(([sub, s]) => rows.push({ cat, sub, name: subName(sub), n: s.n, icon: s.icon, rule: ruleText(st.items.subs[sub]) }));
     }
 
-    return out;
+    L.list(v.cats, rows, row => row.cat + '|' + row.sub, makeCat, drawCat);
+    holdRow(v);
   }
 
-  function foodSubs() {
-    const bySub = new Map();
-    for (const it of ITEMS) if (it.cat === 1) bySub.set(it.sub, (bySub.get(it.sub) || 0) + 1);
+  function allText() {
+    const bits = [];
 
-    return [...bySub.entries()].sort((a, b) => b[1] - a[1]).map(([sub, n]) => {
-      return '<div class="pr-cat sub' + (ui.sub === sub ? ' sel' : '') + '" data-cat="1" data-sub="' + sub + '"><span class="nm">' + esc(subName(sub)) + '</span><span class="n">' + n.toLocaleString() + '</span>' + ruleChip(st.items.subs[sub]) + '</div>';
-    }).join('');
+    if (st.items.allOne) bits.push('1x1');
+    if (st.items.allHalf) bits.push(tr('Half size'));
+    if (st.itemWeight !== 1) bits.push(st.itemWeight.toFixed(2) + 'x kg');
+
+    return bits.join(' \u00b7 ');
   }
 
-  function catTitle() {
-    if (ui.sub == null) return esc(itemCatName(ui.cat));
+  function makeCat() {
+    const node = el('div');
+    node.dataset.act = 'cat';
+    node.__img = el('img');
+    node.__name = el('b');
+    node.__rule = el('span', 'pr-new');
+    node.__n = el('span', 'ex-soft');
 
-    return esc(itemCatName(ui.cat)) + ' &rsaquo; ' + esc(subName(ui.sub));
+    return add(node, node.__img, add(el('div', 'pr-names'), node.__name, node.__rule), node.__n);
   }
 
-  function currentRule() {
-    return ui.sub == null ? st.items.cats[ui.cat] : st.items.subs[ui.sub];
+  function drawCat(node, row) {
+    node.__arg = row;
+    L.cls(node, 'ex-row act pr-cat' + (row.sub == null ? '' : ' sub') + (ui.cat === row.cat && ui.sub === row.sub ? ' on' : ''));
+    L.img(node.__img, RES + row.icon);
+    L.text(node.__name, row.name);
+    L.text(node.__rule, row.rule);
+    L.show(node.__rule, !!row.rule);
+    L.text(node.__n, row.n.toLocaleString());
   }
 
-  function sizePicker(rule, act) {
-    const cur = rule && rule.size ? rule.size.join('x') : '';
-    const chips = SIZE_CHOICES.map(([w, hh]) => '<span data-size="' + w + 'x' + hh + '" class="pr-sz' + (cur === w + 'x' + hh ? ' on' : '') + '" title="' + w + 'x' + hh + '"><em style="grid-template-columns:repeat(' + w + ',9px);grid-template-rows:repeat(' + hh + ',9px)">' + '<u></u>'.repeat(w * hh) + '</em><b>' + w + 'x' + hh + '</b></span>').join('');
-
-    return '<div class="pr-szs" data-act="' + act + '"><span data-size="" class="pr-sz own' + (cur ? '' : ' on') + '"><b>' + tr('Default') + '</b></span>' + chips + '</div>';
+  // Food's groups open under it only while Food is picked, so picking another category moves the rows below; the row
+  // just clicked stays under the pointer.
+  function holdRow(v) {
+    const held = ui.held;
+    ui.held = null;
+    if (held && held.node.isConnected) v.cats.scrollTop += held.node.getBoundingClientRect().top - held.top;
   }
 
-  function catEditor() {
-    const list = catItems();
-    const rule = currentRule() || {};
-    const shown = list.filter(it => matchesSearch(nameTexts(it), ui.iq));
-    const counts = sizeCounts(list).slice(0, 4).map(([k, n]) => k + ' <b>' + n + '</b>').join(' &middot; ');
-    const overrides = list.filter(it => st.items.ids[it.id]).length;
-    let tiles = '';
+  function pickedName() {
+    if (ui.cat === EVERYTHING) return allItemsName();
+    if (ui.sub == null) return itemCatName(ui.cat);
 
-    for (const it of shown.slice(0, ui.shown)) tiles += itemTile(it);
-
-    const more = shown.length > ui.shown ? '<div class="pr-more" data-act="more">' + tr('Show more ({0} left)', shown.length - ui.shown) + '</div>' : '';
-
-    return '<div class="pr-ce-h"><div><div class="pr-ed-t">' + catTitle() + '</div><div class="pr-ed-s">' + counted('{0} item: {1}', '{0} items: {1}', list.length, counts) + (overrides ? ' &middot; <span class="hl">' + tr('{0} custom', overrides) + '</span>' : '') + '</div></div>'
-      + '<div class="pr-scale' + (rule.x != null ? ' chg' : '') + '"><span>' + tr('Weight') + '</span>' + stepper('cx', (rule.x != null ? rule.x : st.itemWeight).toFixed(2), 'x') + (rule.x != null ? '<a data-act="clear-cx">' + tr('Reset') + '</a>' : '') + '</div></div>'
-      + '<div class="pr-ce-sz"><label>' + (ui.sub == null ? tr('Size for the whole category') : tr('Size for the whole group')) + '</label>' + sizePicker(rule, 'cat-size') + '</div>'
-      + '<div class="pr-ce-f"><input class="q pr-iq" placeholder="' + tr('Search {0}', catTitle().replace(/&rsaquo;/, '>')) + '" value="' + esc(ui.iq) + '"><span>' + tr('Click an item to change its size or weight.') + '</span></div>'
-      + '<div class="pr-tiles">' + (tiles || '<div class="gv-empty">' + tr('Nothing matches.') + '</div>') + more + '</div>';
+    return itemCatName(ui.cat) + ' \u203a ' + subName(ui.sub);
   }
 
-  function itemTile(it) {
+  function pickedIcon() {
+    if (ui.cat === EVERYTHING) return ALL_PICTURE;
+
+    const groups = itemGroups();
+    const found = ui.sub == null ? groups.cats.find(([cat]) => cat === ui.cat) : groups.subs.find(([sub]) => sub === ui.sub);
+
+    return found ? found[1].icon : ALL_PICTURE;
+  }
+
+  function drawPicked(v) {
+    const isAll = ui.cat === EVERYTHING;
+    const list = pickedItems();
+    const counts = once('sizes', [ui.cat, ui.sub, st.dataRev, st.rev].join(), () => sizeCounts(list));
+    const rule = pickedRule();
+
+    L.img(v.icon, RES + pickedIcon());
+    L.text(v.name, pickedName());
+    L.text(v.sub, counted('{0} item', '{0} items', list.length));
+    L.list(v.sizes, counts.slice(0, SIZE_COLORS), c => c[0], () => el('i'), (node, c, i) => { L.cls(node, 'c' + i); setStyle(node, 'flexGrow', String(c[1])); });
+    L.list(v.legend, counts.slice(0, SIZE_COLORS), c => c[0], () => add(el('span'), el('i'), el('span'), el('b')), (node, c, i) => {
+      L.cls(node.children[0], 'c' + i);
+      L.text(node.children[1], c[0]);
+      L.text(node.children[2], c[1].toLocaleString());
+    });
+
+    L.text(v.sizeLabel, isAll ? tr('Size for all items') : ui.sub == null ? tr('Size for the whole category') : tr('Size for the whole group'));
+    L.cls(v.ruleBox, 'ex-grp' + ((isAll ? allText() : ruleText(rule)) ? ' set' : ''));
+    L.show(v.allPick, isAll);
+    L.show(v.rulePick, !isAll);
+    L.show(v.allWeight, isAll);
+    L.show(v.ruleWeight, !isAll);
+    L.show(v.ruleReset, isAll ? st.itemWeight !== 1 : rule.x != null);
+    L.show(v.hint, isAll);
+
+    if (isAll) {
+      drawPicker(v.allPick, st.items.allOne ? 'one' : st.items.allHalf ? 'half' : '');
+      drawStep(v.allWeight, st.itemWeight.toFixed(2));
+    } else {
+      drawPicker(v.rulePick, rule.size ? rule.size.join('x') : '');
+      drawStep(v.ruleWeight, (rule.x != null ? rule.x : st.itemWeight).toFixed(2));
+    }
+
+    drawSearch(v.find, ui.iq, isAll ? tr('Search items') : tr('Search {0}', pickedName()));
+
+    const custom = list.filter(hasOwnRule).length;
+    L.list(v.chips, [[false, tr('All'), list.length], [true, tr('Custom'), custom]], c => c[0], () => makeChip('only'), (chip, c) => drawChip(chip, c[0], c[1], c[2].toLocaleString(), ui.only === c[0]));
+  }
+
+  function drawTiles(v) {
+    const items = shownItems();
+    const key = [ui.cat, ui.sub, ui.only, ui.iq].join('|');
+
+    if (v.listKey !== undefined && v.listKey !== key) v.scroll.scrollTop = 0;
+    v.listKey = key;
+
+    L.show(v.scroll, items.length > 0);
+    L.show(v.none, !items.length);
+    L.list(v.items, v.more ? items.slice(0, ui.shown) : items, it => it.id, makeTile, drawTile);
+    if (v.more && v.grown !== ui.shown + key) v.more.again();
+    v.grown = ui.shown + key;
+  }
+
+  function makeTile() {
+    const node = el('div');
+    node.dataset.act = 'item';
+    node.__img = el('img');
+    // A few items name a picture the game doesn't have.
+    node.__img.onerror = () => setStyle(node.__img, 'visibility', 'hidden');
+    node.__foot = add(el('div', 'pr-foot'), node.__img);
+    node.__name = el('b');
+    node.__old = el('s');
+    node.__size = el('span');
+    node.__kg = el('span');
+    node.__mark = el('i', 'pr-mark', tr('Custom'));
+
+    return add(node, add(el('div', 'pr-footbox'), node.__foot), add(el('div', 'pr-names'), node.__name, add(el('div', 'pr-meta'), node.__old, node.__size, node.__kg, node.__mark)));
+  }
+
+  // The picture sits on as many cells as the item takes.
+  function drawTile(node, it) {
     const s = sizeOf(it);
     const g = gramsOf(it);
-    const cell = 30;
-    const isChanged = s.w !== it.w || s.h !== it.h;
-    const mark = st.items.ids[it.id] ? '<span class="pr-own" title="' + tr('Custom') + '">&#9679;</span>' : '';
+    const isResized = s.w !== it.w || s.h !== it.h;
+    const cell = Math.min(TILE_CELL, Math.floor(TILE_BOX / Math.max(s.w, s.h)));
 
-    return '<div class="pr-tile' + (ui.item === it.id ? ' sel' : '') + '" data-item="' + it.id + '"><div class="pr-fp" style="width:' + s.w * cell + 'px;height:' + s.h * cell + 'px;background-size:' + cell + 'px ' + cell + 'px">' + img(it.icon) + '</div>'
-      + '<div class="pr-tile-t"><div class="nm">' + mark + esc(itemName(it)) + '</div><div class="mt"><span class="' + (isChanged ? 'hl' : '') + '">' + (isChanged ? '<s>' + it.w + 'x' + it.h + '</s> ' : '') + s.w + 'x' + s.h + '</span><span' + (g.g !== it.g ? ' class="hl"' : '') + '>' + kg(g.g) + ' kg</span></div></div></div>';
+    node.__arg = it.id;
+    L.cls(node, 'ex-row act pr-tile' + (ui.item === it.id ? ' on' : ''));
+    setStyle(node.__foot, 'width', s.w * cell + 'px');
+    setStyle(node.__foot, 'height', s.h * cell + 'px');
+    setStyle(node.__foot, 'backgroundSize', cell + 'px ' + cell + 'px');
+    L.img(node.__img, RES + it.icon);
+    L.text(node.__name, itemName(it));
+    L.text(node.__old, isResized ? it.w + 'x' + it.h : '');
+    L.text(node.__size, s.w + 'x' + s.h);
+    L.cls(node.__size, isResized ? 'pr-new' : '');
+    L.text(node.__kg, kg(g.g) + ' kg');
+    L.cls(node.__kg, g.g !== it.g ? 'pr-new' : '');
+    L.show(node.__mark, hasOwnRule(it));
   }
 
   // How many of one item a level 1 backpack holds, by cells and by weight.
@@ -1026,135 +1455,177 @@
     const byCells = Math.floor(bp.w / s.w) * Math.floor(bp.h / s.h) * Math.max(1, it.stack);
     const byWeight = g > 0 && bp.limit > 0 ? Math.floor(bp.limit / g) : Infinity;
 
-    return { n: Math.min(byCells, byWeight), limitedBy: byWeight < byCells ? 'weight' : 'cells' };
+    return { n: Math.min(byCells, byWeight), isByWeight: byWeight < byCells };
   }
 
-  function itemEditor(it) {
+  function drawItem(v, it) {
     const own = st.items.ids[it.id] || {};
-    const s = sizeOf(it);
     const g = gramsOf(it);
     const holds = backpackHolds(it);
-    const cat = st.items.cats[it.cat];
-    const sub = it.cat === 1 ? st.items.subs[it.sub] : null;
-    const catName = esc(itemCatName(it.cat));
-    const step = (label, val, on) => '<li class="' + (on ? 'on' : val ? '' : 'off') + '"><span>' + label + '</span><b>' + (val || '-') + '</b></li>';
-    const chain = '<ol class="pr-chain">'
-      + step(tr('This item'), own.size ? own.size.join('x') : '', s.from === 'item')
-      + (it.cat === 1 ? step(esc(subName(it.sub)), sub && sub.size ? sub.size.join('x') : '', s.from === 'sub') : '')
-      + step(catName, cat && cat.size ? cat.size.join('x') : '', s.from === 'cat')
-      + step(tr('All items 1x1'), st.items.allOne ? '1x1' : '', s.from === 'all')
-      + step(tr('All items half size'), st.items.allHalf ? halfOf(it).w + 'x' + halfOf(it).h : '', s.from === 'half')
-      + step(tr('Default'), it.w + 'x' + it.h, s.from === 'game') + '</ol>';
-    const gameWeight = g.from === 'all' ? tr('Default {0} kg (item weight multiplier applied)', kg(it.g))
-      : g.from === 'cat' || g.from === 'sub' ? tr('Default {0} kg (category multiplier applied)', kg(it.g)) : tr('Default {0} kg', kg(it.g));
-    const holdsHtml = holds ? '<label>' + tr('Fits in a level 1 backpack') + '</label><div class="pr-holds">' + tr('<b>{0}</b> of these', holds.n.toLocaleString()) + '<span>' + (holds.limitedBy === 'weight' ? tr('(limited by weight)') : tr('(limited by space)')) + '</span></div>'
-      + '<div class="pr-m-pv">' + holdsPreview(it) + '</div>' : '';
 
-    return '<div class="pr-modal"><div class="pr-mcard"><div class="pr-m-h"><div class="pr-m-icon">' + img(it.icon) + '</div><div><div class="pr-ed-t">' + esc(itemName(it)) + '</div><div class="pr-ed-s">' + catName + ' &middot; ' + tr('stacks to {0}', it.stack) + ' &middot; #' + it.id + '</div></div><span class="close-btn" data-act="close-item">&#x2715;</span></div>'
-      + '<div class="pr-m-b"><div><label>' + tr('Size') + '</label>' + sizePicker(own, 'item-size') + '<label>' + tr('Size source') + '</label>' + chain + '</div>'
-      + '<div><label>' + tr('Weight') + '</label><div class="pr-m-w">' + stepper('ig', kg(g.g), 'kg') + (own.g != null ? '<a data-act="clear-ig">' + tr('Reset') + '</a>' : '') + '<span>' + gameWeight + '</span></div>'
-      + holdsHtml + '</div></div></div></div>';
+    L.img(v.itIcon, RES + it.icon);
+    L.text(v.itName, itemName(it));
+    L.text(v.itSub, [itemCatName(it.cat), tr('stacks to {0}', it.stack), '#' + it.id].join(' \u00b7 '));
+    drawPicker(v.itPick, own.size ? own.size.join('x') : '');
+    drawChain(v, it, own);
+    drawStep(v.itWeight, kg(g.g));
+    L.show(v.itReset, own.g != null);
+    L.text(v.itGame, g.from === 'all' ? tr('Default {0} kg (item weight multiplier applied)', kg(it.g))
+      : g.from === 'cat' || g.from === 'sub' ? tr('Default {0} kg (category multiplier applied)', kg(it.g)) : tr('Default {0} kg', kg(it.g)));
+
+    L.show(v.holds, !!holds);
+    if (!holds) return;
+
+    L.text(v.holdsCount, tr('{0} of these', holds.n.toLocaleString()));
+    L.text(v.holdsWhy, holds.isByWeight ? tr('(limited by weight)') : tr('(limited by space)'));
+    drawHolds(v.holdsPicture, it, Math.ceil(holds.n / Math.max(1, it.stack)));
   }
 
-  function holdsPreview(it) {
+  // Every setting that can give the item its size, strongest first. The one in use is marked.
+  function drawChain(v, it, own) {
+    const from = sizeOf(it).from;
+    const half = halfOf(it);
+    const text = rule => rule && rule.size ? rule.size.join('x') : '';
+    const rows = [['item', tr('This item'), text(own)]];
+
+    if (it.cat === FOOD) rows.push(['sub', subName(it.sub), text(st.items.subs[it.sub])]);
+
+    rows.push(['cat', itemCatName(it.cat), text(st.items.cats[it.cat])],
+      ['all', tr('All items 1x1'), st.items.allOne ? '1x1' : ''],
+      ['half', tr('All items half size'), st.items.allHalf ? half.w + 'x' + half.h : ''],
+      ['game', tr('Default'), it.w + 'x' + it.h]);
+
+    L.list(v.chain, rows, row => row[0], () => add(el('div'), el('span'), el('b')), (node, row) => {
+      L.cls(node, row[0] === from ? 'on' : row[2] ? '' : 'off');
+      L.text(node.children[0], row[1]);
+      L.text(node.children[1], row[2] || '-');
+    });
+  }
+
+  // A backpack full of the item, on one canvas: up to 900 pictures would be too many elements for the game.
+  function drawHolds(canvas, it, stacks) {
     const bp = gridOf(1);
     const s = sizeOf(it);
-    const cell = Math.min(24, Math.floor(300 / bp.w), Math.floor(220 / bp.h));
-    let tiles = '';
+    const key = [it.icon, bp.w, bp.h, s.w, s.h, stacks].join();
+    if (canvas.__key === key) return;
 
-    for (let y = 0; y + s.h <= bp.h; y += s.h) for (let x = 0; x + s.w <= bp.w; x += s.w) tiles += '<div class="pr-it" style="left:' + x * cell + 'px;top:' + y * cell + 'px;width:' + s.w * cell + 'px;height:' + s.h * cell + 'px">' + img(it.icon) + '</div>';
+    canvas.__key = key;
 
-    return '<div class="pr-canvas" style="width:' + bp.w * cell + 'px;height:' + bp.h * cell + 'px"><div class="pr-cells" style="width:100%;height:100%;background-size:' + cell + 'px ' + cell + 'px"></div>' + tiles + '</div>';
+    const cell = Math.min(24, Math.floor(HOLDS.w / bp.w), Math.floor(HOLDS.h / bp.h));
+    canvas.width = bp.w * cell * SHARP;
+    canvas.height = bp.h * cell * SHARP;
+    canvas.style.width = bp.w * cell + 'px';
+    canvas.style.height = bp.h * cell + 'px';
+
+    const picture = new Image();
+    picture.onload = () => { if (canvas.__key === key) paintHolds(canvas, bp, s, stacks, cell * SHARP, picture); };
+    picture.src = RES + it.icon;
+    paintHolds(canvas, bp, s, stacks, cell * SHARP, null);
   }
 
-  function catRow(cat, sub) {
-    return '[data-cat="' + cat + '"]' + (sub == null ? ':not([data-sub])' : '[data-sub="' + sub + '"]');
+  function paintHolds(canvas, bp, s, stacks, cell, picture) {
+    const g = canvas.getContext('2d');
+    g.fillStyle = '#0f0c0a';
+    g.fillRect(0, 0, canvas.width, canvas.height);
+    g.strokeStyle = '#352d25';
+    g.lineWidth = 2;
+
+    for (let y = 0; y < bp.h; y++) for (let x = 0; x < bp.w; x++) g.strokeRect(x * cell, y * cell, cell, cell);
+
+    if (!picture) return;
+
+    const w = s.w * cell;
+    const h = s.h * cell;
+    const fit = Math.min(w / picture.width, h / picture.height) * 0.9;
+    let left = stacks;
+    g.strokeStyle = '#8a6d33';
+
+    for (let y = 0; y + s.h <= bp.h; y += s.h) {
+      for (let x = 0; x + s.w <= bp.w && left > 0; x += s.w, left--) {
+        g.fillStyle = '#2c251e';
+        g.fillRect(x * cell, y * cell, w, h);
+        g.strokeRect(x * cell + 1, y * cell + 1, w - 2, h - 2);
+        g.drawImage(picture, x * cell + (w - picture.width * fit) / 2, y * cell + (h - picture.height * fit) / 2, picture.width * fit, picture.height * fit);
+      }
+    }
   }
 
-  // Food's groups open under it only while Food is picked, so picking another category moves the rows below; the row
-  // just clicked stays under the pointer.
-  function holdRow(body) {
-    const held = ui.held;
-    ui.held = null;
+  // ===== Clicks and typing =====
 
-    const list = body.querySelector('.pr-cats');
-    const row = held && list && list.querySelector(held.sel);
-    if (row) list.scrollTop += row.getBoundingClientRect().top - held.top;
-  }
-
-  function bindSizes(root, act, set) {
-    const box = root.querySelector('.pr-szs[data-act="' + act + '"]');
-    if (!box) return;
-
-    box.querySelectorAll('[data-size]').forEach(el => el.onclick = () => { set(el.dataset.size ? el.dataset.size.split('x').map(Number) : null); rerender(); });
-  }
-
-  function bindItems(body, item) {
-    const iq = body.querySelector('.pr-iq');
-    const ruleKind = ui.sub == null ? 'cats' : 'subs';
-    const ruleKey = ui.sub == null ? ui.cat : ui.sub;
-
-    // The two switches are one choice: turning one on turns the other off.
-    body.querySelector('[data-act=all-one]').onchange = e => { st.items.allOne = e.target.checked; if (st.items.allOne) st.items.allHalf = false; changed('items'); rerender(); };
-    body.querySelector('[data-act=all-half]').onchange = e => { st.items.allHalf = e.target.checked; if (st.items.allHalf) st.items.allOne = false; changed('items'); rerender(); };
-    body.querySelectorAll('[data-cat]').forEach(el => el.onclick = () => {
-      ui.cat = +el.dataset.cat;
-      ui.sub = el.dataset.sub != null ? +el.dataset.sub : null;
+  const ACTS = {
+    step: (dir, node) => {
+      const box = node.closest('.pr-step');
+      setStep(box, steppedValue(box.__box.value, box.__shown, dir, box.__spec));
+    },
+    filter: grp => { ui.ggrp = grp; },
+    entry: key => { ui.entry = key; ui.level = 0; },
+    level: i => { ui.level = i; },
+    load: name => { ui.load = name; },
+    'clear-row': () => { delete st.grids.rows[pickedRow().id]; changed('grids'); },
+    'clear-cat': () => { delete st.grids.cats[pickedRow().cat]; changed('grids'); },
+    'reset-grids': () => reset('reset-grids'),
+    cat: (row, node) => {
+      ui.held = { node, top: node.getBoundingClientRect().top };
+      ui.cat = row.cat;
+      ui.sub = row.sub;
       ui.shown = SHOWN_STEP;
       ui.iq = '';
-      ui.held = { sel: catRow(ui.cat, ui.sub), top: el.getBoundingClientRect().top };
-      rerender();
-    });
-    body.querySelectorAll('[data-item]').forEach(el => el.onclick = () => { ui.item = +el.dataset.item; rerender(); });
-    iq.oninput = () => {
-      ui.iq = iq.value;
-      ui.shown = SHOWN_STEP;
-      rerender();
+      ui.only = false;
+    },
+    only: isOnly => { ui.only = isOnly; ui.shown = SHOWN_STEP; },
+    item: id => { ui.item = id; },
+    // The two are one choice: turning one on turns the other off.
+    'all-size': value => { st.items.allOne = value === 'one'; st.items.allHalf = value === 'half'; changed('items'); },
+    'rule-size': value => setPickedRule({ size: sizeOfText(value) }),
+    'item-size': value => setRule('ids', ui.item, { size: sizeOfText(value) }),
+    'clear-weight': () => { if (ui.cat === EVERYTHING) setItemWeight(1); else setPickedRule({ x: null }); },
+    'clear-item-weight': () => setRule('ids', ui.item, { g: null }),
+    'reset-items': () => reset('reset-items'),
+  };
 
-      const again = body.querySelector('.pr-iq');
-      if (again && document.activeElement !== again) { again.focus(); again.setSelectionRange(again.value.length, again.value.length); }
-    };
+  function onClick(e) {
+    const node = e.target.closest('[data-act]');
+    if (!node) return;
 
-    const more = body.querySelector('[data-act=more]');
-    if (more) more.onclick = () => { ui.shown += SHOWN_STEP; rerender(); };
-
-    bindStepper(body, 'iw', 0.05, 0.1, 3, v => setItemWeight(v));
-    bindStepper(body, 'cx', 0.05, 0, 5, v => setRule(ruleKind, ruleKey, { x: v }));
-    bindSizes(body, 'cat-size', size => setRule(ruleKind, ruleKey, { size }));
-
-    const clearCx = body.querySelector('[data-act=clear-cx]');
-    if (clearCx) clearCx.onclick = () => { setRule(ruleKind, ruleKey, { x: null }); rerender(); };
-
-    bindReset(body, 'reset-items', () => { st.items = freshItems(); changed('items'); setItemWeight(1); });
-
-    if (item) bindItemEditor(body, item);
+    ACTS[node.dataset.act](node.__arg, node);
+    rerender();
   }
 
-  function bindItemEditor(body, it) {
-    body.querySelector('[data-act=close-item]').onclick = () => { ui.item = null; rerender(); };
-    body.querySelector('.pr-modal').onclick = e => { if (e.target.classList.contains('pr-modal')) { ui.item = null; rerender(); } };
-    bindSizes(body, 'item-size', size => setRule('ids', it.id, { size }));
-    bindStepper(body, 'ig', 0.1, 0, 500, v => setRule('ids', it.id, { g: Math.round(v * 1000) }));
+  function onInput(e) {
+    if (!e.target.__typed) return;
 
-    const clear = body.querySelector('[data-act=clear-ig]');
-    if (clear) clear.onclick = () => { setRule('ids', it.id, { g: null }); rerender(); };
+    e.target.__typed(e.target.value);
+    rerender();
+  }
+
+  function onChange(e) {
+    const box = e.target.closest('.pr-step');
+    if (box) setStep(box, typedValue(box.__box.value, box.__spec));
+  }
+
+  function makeRoot() {
+    const root = el('div', 'ex-ui pr-host');
+
+    root.addEventListener('click', onClick);
+    root.addEventListener('input', onInput);
+    root.addEventListener('change', onChange);
+    // Mod Manager listens for the same events on its window and must not read these as its own.
+    ['click', 'input', 'change'].forEach(type => root.addEventListener(type, e => e.stopPropagation()));
+
+    return root;
   }
 
   // ===== Mod Manager =====
 
-  function show(kind, el, ctx) {
+  function show(kind, host, ctx) {
     injectStyle();
 
     const tab = st.tabs[kind];
     tab.ctx = ctx || null;
     st.lang = ctx && ctx.lang === 'zh' ? 'zh' : 'en';
 
-    if (!tab.root) {
-      tab.root = document.createElement('div');
-      tab.root.className = 'pr-host';
-    }
-
-    if (tab.root.parentNode !== el) el.appendChild(tab.root);
+    if (!tab.root) tab.root = makeRoot();
+    if (tab.root.parentNode !== host) host.appendChild(tab.root);
 
     // Each time a tab opens it reads the files again, so an edit made by hand shows up.
     if (st.shown !== kind) st.loaded = st.loaded && !!window.__slpackratData;
@@ -1166,23 +1637,11 @@
 
   function hide(kind) {
     flushAll();
-    if (kind === 'items') ui.item = null;
     if (st.shown === kind) st.shown = null;
   }
 
-  function escape(kind) {
-    if (kind === 'items' && ui.item != null) {
-      ui.item = null;
-      rerender();
-
-      return true;
-    }
-
-    return false;
-  }
-
-  // gridOf, categoryOf, gridsFile, matchesSearch, bindStepper, bagNames and itemNames are read by the tests.
-  window.__slpackrat = { data, saved, setItemWeight, gridOf, matchesSearch, bindStepper, categoryOf: id => bagById.has(id) ? bagById.get(id).cat : '', sizeOf: id => { const s = sizeOf(itemById.get(id)); return s.w + 'x' + s.h; }, stackOf: id => (itemById.get(id) || {}).stack, gridsFile: () => JSON.stringify(gridsToFile()), bagNames, itemNames };
+  // gridOf, categoryOf, gridsFile, matchesSearch, typedValue, steppedValue, bagNames and itemNames are read by the tests.
+  window.__slpackrat = { data, saved, setItemWeight, gridOf, matchesSearch, typedValue, steppedValue, categoryOf: id => bagById.has(id) ? bagById.get(id).cat : '', sizeOf: id => { const s = sizeOf(itemById.get(id)); return s.w + 'x' + s.h; }, stackOf: id => (itemById.get(id) || {}).stack, gridsFile: () => JSON.stringify(gridsToFile()), bagNames, itemNames };
 
   // What the tabs show for an inventory (its name, then its furniture) or an item (its name, category and kind), and what a search looks in.
   function bagNames(id) {
@@ -1207,8 +1666,8 @@
   if (!Array.isArray(window.__modmanagerTabs)) window.__modmanagerTabs = [];
 
   window.__modmanagerTabs.push(
-    { guid: GUID, id: 'grids', title: TITLES.grids, show: (el, ctx) => show('grids', el, ctx), hide: () => hide('grids'), escape: () => escape('grids') },
-    { guid: GUID, id: 'items', title: TITLES.items, show: (el, ctx) => show('items', el, ctx), hide: () => hide('items'), escape: () => escape('items') });
+    { guid: GUID, id: 'grids', title: TITLES.grids, show: (el, ctx) => show('grids', el, ctx), hide: () => hide('grids'), escape: () => false },
+    { guid: GUID, id: 'items', title: TITLES.items, show: (el, ctx) => show('items', el, ctx), hide: () => hide('items'), escape: () => false });
 
   try {
     if (window.__modmanager && typeof window.__modmanager.tabsChanged === 'function') window.__modmanager.tabsChanged();

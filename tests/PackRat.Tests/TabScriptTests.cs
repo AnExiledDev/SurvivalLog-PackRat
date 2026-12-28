@@ -206,30 +206,19 @@ public class TabScriptTests
 
     /// <summary>
     /// A number box left blank read as its lowest value: clearing the item weight box set every item to 0.1. A blank box,
-    /// or one with no number in it, now changes nothing and shows the setting again; - and + step from the setting.
+    /// or one with no number in it, now changes nothing; - and + step from the setting that was shown.
     /// </summary>
     [Fact]
-    public void A_blank_number_box_changes_nothing_and_shows_the_setting_again()
+    public void A_blank_number_box_changes_nothing_and_steps_from_the_setting()
     {
         var page = new Page();
 
-        page.Run("""
-            var setTo = [];
-            var input = { value: '', defaultValue: '1.00' };
-            var plus = { dataset: { d: '1' } };
-            var el = { querySelector: function () { return input; }, querySelectorAll: function () { return [plus]; } };
-            window.__slpackrat.bindStepper({ querySelectorAll: function () { return [el]; } }, 'iw', 0.05, 0.1, 3, function (v) { setTo.push(v); });
-            function type(text) { input.value = text; input.onchange(); return input.value; }
-            """);
+        page.Run("var spec = { step: 0.05, min: 0.1, max: 3 }");
 
-        Assert.Equal("1.00", page.Text("type(' ')"));
-        Assert.Equal("1.00", page.Text("type('abc')"));
-        Assert.Equal("", page.Text("setTo.join(',')"));
-
-        page.Run("type('99')");
-        page.Run("input.value = ''; plus.onclick()");
-
-        Assert.Equal("3,1.05", page.Text("setTo.join(',')"));
+        Assert.Equal("undefined", page.Text("window.__slpackrat.typedValue(' ', spec)"));
+        Assert.Equal("undefined", page.Text("window.__slpackrat.typedValue('abc', spec)"));
+        Assert.Equal("3", page.Text("window.__slpackrat.typedValue('99', spec)"));
+        Assert.Equal("1.05", page.Text("window.__slpackrat.steppedValue('', '1.00', 1, spec)"));
     }
 
     /// <summary>A category side that follows the multiplier is blanked to follow it again; that must still work.</summary>
@@ -238,16 +227,10 @@ public class TabScriptTests
     {
         var page = new Page();
 
-        page.Run("""
-            var setTo = [];
-            var input = { value: ' ', defaultValue: '12' };
-            var el = { querySelector: function () { return input; }, querySelectorAll: function () { return []; } };
-            window.__slpackrat.bindStepper({ querySelectorAll: function () { return [el]; } }, 'cw', 1, 1, 30, function (v) { setTo.push(v); }, function () { return 8; });
-            input.onchange();
-            """);
+        page.Run("var spec = { step: 1, min: 1, max: 30, start: function () { return 8; } }");
 
-        Assert.Equal("1", page.Text("setTo.length"));
-        Assert.Equal("null", page.Text("setTo[0]"));
+        Assert.Equal("null", page.Text("window.__slpackrat.typedValue(' ', spec)"));
+        Assert.Equal("9", page.Text("window.__slpackrat.steppedValue('', '', 1, spec)"));
     }
 
     /// <summary>The tab titles come from the words the plugin sends, in whichever language Mod Manager shows.</summary>

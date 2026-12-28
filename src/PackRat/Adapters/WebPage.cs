@@ -34,7 +34,7 @@ internal sealed class WebPage
         _page = new ToolkitPage(typeof(WebPage).Assembly, "PackRat.tab.js", "window.__slpackrat", PageCommand.Prefix + "noscript", log)
         {
             Name = "tab",
-            ToolkitScripts = new[] { ToolkitPage.Text },
+            ToolkitScripts = new[] { ToolkitPage.Text, ToolkitPage.Look },
         };
     }
 

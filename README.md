@@ -19,7 +19,7 @@ Survival Log limits how much your backpack, your storage furniture, the shopping
 
 Pack Rat writes nothing into your save and does not edit game files. The new sizes and weights are set each time you load a save, and again whenever you change them during a game.
 
-The mod's text follows the game's language: English, Chinese, Korean, Japanese, Russian or French. Korean, Japanese, Russian and French are machine translations and need Exiled's Toolkit 0.47.0 or later. The game has no French pack, so to get French, pick it in the Toolkit's `Language` setting.
+The mod's text follows the game's language: English, Chinese, Korean, Japanese, Russian or French. Korean, Japanese, Russian and French are machine translations. The game has no French pack, so to get French, pick it in the Toolkit's `Language` setting.
 
 ## Known issues and limits
 
@@ -34,7 +34,7 @@ The mod's text follows the game's language: English, Chinese, Korean, Japanese, 
 
 - Survival Log 1.2.25264. It's built for this version, and a game update can break it until the mod is updated.
 - The [BepInEx Pack for Survival Log](https://www.nexusmods.com/survivallog/mods/12), the BepInEx 6 (IL2CPP) build for the game.
-- [Exiled's Toolkit](https://github.com/AnExiledDev/SurvivalLog-ExiledToolkit) 0.25.0 or newer. Pack Rat does not load without it. It shows Pack Rat's messages and connects the Inventories and Items tabs to the mod.
+- [Exiled's Toolkit](https://github.com/AnExiledDev/SurvivalLog-ExiledToolkit) 0.51.0 or newer. Pack Rat does not load without it. It shows Pack Rat's messages and connects the Inventories and Items tabs to the mod.
 - Optional: [Mod Manager](https://www.nexusmods.com/survivallog/mods/73), for the Inventories and Items tabs and the Mods screen. Without it, change the settings in the config file.
 
 ## Install
@@ -82,7 +82,7 @@ To reach me directly, message `exiled.dev` on Discord. You can find me in the [u
 
 ## Build
 
-This is a BepInEx 6 IL2CPP plugin. It compiles against BepInEx, the game's IL2CPP interop assemblies and Exiled's Toolkit 0.36.1 or newer, so a game install with BepInEx set up and started once is required. The .NET 8 SDK is required.
+This is a BepInEx 6 IL2CPP plugin. It compiles against BepInEx, the game's IL2CPP interop assemblies and Exiled's Toolkit 0.51.0 or newer, so a game install with BepInEx set up and started once is required. The .NET 8 SDK is required.
 
 ```
 dotnet build src/PackRat -c Release -p:GameDir="C:\path\to\Survival Log" -p:ToolkitDll="C:\path\to\ExiledToolkit.dll"

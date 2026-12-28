@@ -40,11 +40,6 @@
       "zh": "保存在 <b>{0}</b>。游戏中立即生效。",
       "text": "Сохранено в <b>{0}</b>. Во время игры изменения действуют сразу."
     },
-    "PackRat.TabTexts.ClickAgain": {
-      "en": "CLICK AGAIN TO RESET",
-      "zh": "再点一次以重置",
-      "text": "НАЖМИТЕ ЕЩЁ РАЗ ДЛЯ СБРОСА"
-    },
     "PackRat.TabTexts.NothingMatches": {
       "en": "Nothing matches.",
       "zh": "没有匹配项。",
@@ -140,25 +135,10 @@
       "zh": "没有找到库存。",
       "text": "Инвентари не найдены."
     },
-    "PackRat.TabTexts.ResetAllInventories": {
-      "en": "RESET ALL INVENTORIES",
-      "zh": "全部恢复默认",
-      "text": "СБРОСИТЬ ВСЕ ИНВЕНТАРИ"
-    },
-    "PackRat.TabTexts.SizeMultiplier": {
-      "en": "SIZE MULTIPLIER",
-      "zh": "大小倍率",
-      "text": "МНОЖИТЕЛЬ РАЗМЕРА"
-    },
     "PackRat.TabTexts.AllInventories": {
       "en": "All inventories",
       "zh": "全部库存",
       "text": "Все инвентари"
-    },
-    "PackRat.TabTexts.OwnMultiplierHint": {
-      "en": "Each category below can have its own multiplier.",
-      "zh": "下方每个类别都可以单独设置倍率。",
-      "text": "У каждой категории ниже может быть свой множитель."
     },
     "PackRat.TabTexts.Preview": {
       "en": "Preview",
@@ -179,11 +159,6 @@
       "en": "Storage",
       "zh": "储物",
       "text": "Хранилище"
-    },
-    "PackRat.TabTexts.ChangedMark": {
-      "en": "CHANGED",
-      "zh": "已改",
-      "text": "ИЗМЕНЕНО"
     },
     "PackRat.TabTexts.NoLimit": {
       "en": "No limit",
@@ -271,27 +246,6 @@
       "en": "Weight limit",
       "zh": "负重上限",
       "text": "Предел веса"
-    },
-    "PackRat.TabTexts.Source": {
-      "en": "Source",
-      "zh": "来源",
-      "text": "Источник"
-    },
-    "PackRat.TabTexts.Cells.One": {
-      "en": "<b>{0}</b> cell",
-      "zh": "<b>{0}</b> 格",
-      "text": "<b>{0}</b> клетка"
-    },
-    "PackRat.TabTexts.Cells.Many": {
-      "en": "<b>{0}</b> cells",
-      "zh": "<b>{0}</b> 格",
-      "text": "<b>{0}</b> клеток",
-      "counts": {
-        "one": "<b>{0}</b> клетка",
-        "few": "<b>{0}</b> клетки",
-        "many": "<b>{0}</b> клеток",
-        "other": "<b>{0}</b> клетки"
-      }
     },
     "PackRat.TabTexts.AsDefault": {
       "en": "(default)",
@@ -402,10 +356,37 @@
         "other": "Свободно {0} клетки."
       }
     },
-    "PackRat.TabTexts.ResetAllItems": {
-      "en": "RESET ALL ITEMS",
-      "zh": "全部物品恢复默认",
-      "text": "СБРОСИТЬ ВСЕ ПРЕДМЕТЫ"
+    "PackRat.TabTexts.Cells.One": {
+      "en": "{0} cell",
+      "zh": "{0} 格",
+      "text": "{0} клетка"
+    },
+    "PackRat.TabTexts.Cells.Many": {
+      "en": "{0} cells",
+      "zh": "{0} 格",
+      "text": "{0} клеток",
+      "counts": {
+        "one": "{0} клетка",
+        "few": "{0} клетки",
+        "many": "{0} клеток",
+        "other": "{0} клетки"
+      }
+    },
+    "PackRat.TabTexts.ItemCount.One": {
+      "en": "{0} item",
+      "zh": "{0} 件",
+      "text": "{0} предмет"
+    },
+    "PackRat.TabTexts.ItemCount.Many": {
+      "en": "{0} items",
+      "zh": "{0} 件",
+      "text": "{0} предметов",
+      "counts": {
+        "one": "{0} предмет",
+        "few": "{0} предмета",
+        "many": "{0} предметов",
+        "other": "{0} предмета"
+      }
     },
     "PackRat.TabTexts.AllOneByOne": {
       "en": "All items 1x1",
@@ -417,32 +398,6 @@
       "zh": "所有物品占格减半",
       "text": "Все предметы вдвое меньше"
     },
-    "PackRat.TabTexts.OverrideHint": {
-      "en": "Category and item settings below override these.",
-      "zh": "下方的类别和物品设置会覆盖这两项。",
-      "text": "Настройки категорий и предметов ниже важнее этих."
-    },
-    "PackRat.TabTexts.ItemWeight": {
-      "en": "Item weight",
-      "zh": "物品重量",
-      "text": "Вес предметов"
-    },
-    "PackRat.TabTexts.ItemSizes.One": {
-      "en": "Item sizes ({0} item)",
-      "zh": "物品占格（共 {0} 件）",
-      "text": "Размеры предметов ({0} предмет)"
-    },
-    "PackRat.TabTexts.ItemSizes.Many": {
-      "en": "Item sizes ({0} items)",
-      "zh": "物品占格（共 {0} 件）",
-      "text": "Размеры предметов ({0} предметов)",
-      "counts": {
-        "one": "Размеры предметов ({0} предмет)",
-        "few": "Размеры предметов ({0} предмета)",
-        "many": "Размеры предметов ({0} предметов)",
-        "other": "Размеры предметов ({0} предмета)"
-      }
-    },
     "PackRat.TabTexts.CategoryNumber": {
       "en": "Category {0}",
       "zh": "类别 {0}",
@@ -452,32 +407,6 @@
       "en": "Other",
       "zh": "其他",
       "text": "Другое"
-    },
-    "PackRat.TabTexts.ShowMore": {
-      "en": "Show more ({0} left)",
-      "zh": "显示更多（还有 {0} 件）",
-      "text": "Показать ещё (осталось {0})"
-    },
-    "PackRat.TabTexts.ItemCount.One": {
-      "en": "{0} item: {1}",
-      "zh": "{0} 件：{1}",
-      "text": "{0} предмет: {1}"
-    },
-    "PackRat.TabTexts.ItemCount.Many": {
-      "en": "{0} items: {1}",
-      "zh": "{0} 件：{1}",
-      "text": "{0} предметов: {1}",
-      "counts": {
-        "one": "{0} предмет: {1}",
-        "few": "{0} предмета: {1}",
-        "many": "{0} предметов: {1}",
-        "other": "{0} предмета: {1}"
-      }
-    },
-    "PackRat.TabTexts.CustomCount": {
-      "en": "{0} custom",
-      "zh": "{0} 件自定义",
-      "text": "своих: {0}"
     },
     "PackRat.TabTexts.CategoryItemSize": {
       "en": "Size for the whole category",
@@ -524,11 +453,6 @@
       "zh": "1级背包可装",
       "text": "Помещается в рюкзак 1 уровня"
     },
-    "PackRat.TabTexts.OfThese": {
-      "en": "<b>{0}</b> of these",
-      "zh": "<b>{0}</b> 件",
-      "text": "<b>{0}</b> шт."
-    },
     "PackRat.TabTexts.ByWeight": {
       "en": "(limited by weight)",
       "zh": "（受重量限制）",
@@ -553,6 +477,56 @@
       "en": "Size source",
       "zh": "占格来源",
       "text": "Источник размера"
+    },
+    "PackRat.TabTexts.ClickAgain": {
+      "en": "Click again to reset",
+      "zh": "再点一次以重置",
+      "text": "Нажмите ещё раз для сброса"
+    },
+    "PackRat.TabTexts.ResetAllInventories": {
+      "en": "Reset all inventories",
+      "zh": "全部恢复默认",
+      "text": "Сбросить все инвентари"
+    },
+    "PackRat.TabTexts.SizeMultiplier": {
+      "en": "Size multiplier",
+      "zh": "大小倍率",
+      "text": "Множитель размера"
+    },
+    "PackRat.TabTexts.ResetAllItems": {
+      "en": "Reset all items",
+      "zh": "全部物品恢复默认",
+      "text": "Сбросить все предметы"
+    },
+    "PackRat.TabTexts.OfThese": {
+      "en": "{0} of these",
+      "zh": "{0} 件",
+      "text": "{0} шт."
+    },
+    "PackRat.TabTexts.OverrideHint": {
+      "en": "Category and item settings override these.",
+      "zh": "类别和物品的单独设置优先于这里。",
+      "text": "Настройки категорий и предметов важнее этих."
+    },
+    "PackRat.TabTexts.AllItems": {
+      "en": "All items",
+      "zh": "所有物品",
+      "text": "Все предметы"
+    },
+    "PackRat.TabTexts.HalfSize": {
+      "en": "Half size",
+      "zh": "占格减半",
+      "text": "Вдвое меньше"
+    },
+    "PackRat.TabTexts.AllItemsSize": {
+      "en": "Size for all items",
+      "zh": "所有物品的占格",
+      "text": "Размер для всех предметов"
+    },
+    "PackRat.TabTexts.SearchItems": {
+      "en": "Search items",
+      "zh": "搜索物品",
+      "text": "Поиск предметов"
     },
     "PackRat.Texts.Source": {
       "en": "Pack Rat",

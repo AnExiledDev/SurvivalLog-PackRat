@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.0
+
+- New look for the Inventories and Items tabs. Everything they had is still there.
+- Inventories: the list shows a picture for every bag and storage, its size, its weight limit and how many levels it has. A size you changed shows next to the old one.
+- Items: categories are on the left with their own pictures. A bar shows how many items take up each size.
+- Pick an item to see its size, its weight, every setting that can change its size, and how many of them fit in a backpack.
+- Most clicks on both tabs respond faster.
+- Needs Exiled's Toolkit 0.51.0 or later.
+- Made for Survival Log 1.2.25264.
+
 ## 0.5.19
 
 - Fixed: with AetherStorage installed, Pack Rat could stop fitting the bag and trade screens to your window, so a big bag or a long row of storage tabs could run off the edge. Both screens fit again.

@@ -136,6 +136,9 @@ internal static class Overflow
     /// </summary>
     private static bool MoveInto(ItemManager items, ItemData item, long id, long bagId)
     {
+        // Already in this bag and it didn't fit there, so try the next one.
+        if (item.OwnerId == bagId) return false;
+
         var grid = items.GetOwnerBagSize(bagId);
 
         if (grid.x <= 0 || grid.y <= 0) return false;

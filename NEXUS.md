@@ -24,7 +24,7 @@ Out of the box Pack Rat changes nothing: every setting starts at the game's valu
 [/list]
 Pack Rat writes nothing into your save and does not edit game files. Before you remove it, turn on [font=Courier New]UninstallPrep[/font] and load your save: everything goes back to the game's sizes and weights, and a message says when it is safe to remove.
 
-Works in English, Chinese, Korean, Japanese, Russian and French. Korean, Japanese, Russian and French are machine translations. The game has no French pack, so to get French, pick it in the Toolkit's Language setting.
+Works in English, Chinese, Korean, Japanese, Russian, French and Spanish. Korean, Japanese, Russian, French and Spanish are machine translations. The game has no French pack, so to get French, pick it in the Toolkit's Language setting.
 
 [size=5]Known issues[/size]
 [list]
@@ -90,7 +90,7 @@ Open source under MIT: [url=https://github.com/AnExiledDev/SurvivalLog-PackRat]g
 [/list]
 Pack Rat 不会往存档里写入任何内容，也不会修改游戏文件。移除之前，先打开 [font=Courier New]UninstallPrep[/font] 并读取存档：所有大小和重量都会恢复为游戏原值，提示可以安全移除后再移除。
 
-支持英文、中文、韩文、日文、俄文和法文。韩文、日文、俄文和法文是机器翻译。游戏没有法语翻译包，想用法语请在 Toolkit 的「Language」设置中选择。
+支持英文、中文、韩文、日文、俄文、法文和西班牙文。韩文、日文、俄文、法文和西班牙文是机器翻译。游戏没有法语翻译包，想用法语请在 Toolkit 的「Language」设置中选择。
 
 [size=5]已知问题[/size]
 [list]

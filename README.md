@@ -19,7 +19,7 @@ Survival Log limits how much your backpack, your storage furniture, the shopping
 
 Pack Rat writes nothing into your save and does not edit game files. The new sizes and weights are set each time you load a save, and again whenever you change them during a game.
 
-The mod's text follows the game's language: English, Chinese, Korean, Japanese, Russian or French. Korean, Japanese, Russian and French are machine translations. The game has no French pack, so to get French, pick it in the Toolkit's `Language` setting.
+The mod's text follows the game's language: English, Chinese, Korean, Japanese, Russian, French or Spanish. Korean, Japanese, Russian, French and Spanish are machine translations. The game has no French pack, so to get French, pick it in the Toolkit's `Language` setting.
 
 ## Known issues and limits
 

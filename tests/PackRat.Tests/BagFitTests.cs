@@ -448,6 +448,39 @@ public class BagFitTests
     }
 
     /// <summary>
+    /// The panel round the bag gets a little wider a moment after the screen opens, once the other mods have added their
+    /// buttons. Nothing got taller, so the bag keeps its cut and no sizes are tried. A change in height fits it again.
+    /// </summary>
+    [Fact]
+    public void A_screen_that_only_gets_wider_keeps_its_cut()
+    {
+        var page = new Fit(TallBrew);
+        var cut = page.Text("boxOf('#bagGrid').style.maxHeight");
+
+        page.Run(CountCuts);
+        page.Run("var wide = rootW; sized(view.root, function () { return wide() + 15; }, rootH, rootRect); grew()");
+
+        Assert.Equal(0, page.Number("cuts"));
+        Assert.Equal(cut, page.Text("boxOf('#bagGrid').style.maxHeight"));
+
+        page.Run("view.parts[0].grid.gh += 60; grew()");
+
+        Assert.True(page.Number("cuts") > 0);
+    }
+
+    /// <summary>A screen that gets too wide for the window is fitted again, so its bag scrolls sideways.</summary>
+    [Fact]
+    public void A_screen_that_gets_wider_than_the_window_is_fitted_again()
+    {
+        var page = new Fit(TallBrew);
+
+        page.Run(CountCuts);
+        page.Run("var wide = rootW; sized(view.root, function () { return wide() + 700; }, rootH, rootRect); grew()");
+
+        Assert.True(page.Number("cuts") > 0);
+    }
+
+    /// <summary>
     /// A CSS variable is handed down to everything inside the element it is set on. The ones set on a bag's side are
     /// declared not to be, or each write has the browser work out the style of every item in the bag again.
     /// </summary>
@@ -497,6 +530,8 @@ public class BagFitTests
             // hints hang under the root, and the parts (a grid, or a panel of fixed size that can't be cut).
             var view = null;
             var mutations = [];
+            var resizes = [];
+            var frames = [];
             var listeners = {};
 
             function px(v) { var n = parseFloat(v); return isNaN(n) ? null : n; }
@@ -631,7 +666,7 @@ public class BagFitTests
               get innerWidth() { return view.w; },
               get innerHeight() { return view.h; },
               Element: { prototype: { getBoundingClientRect: function () { return this.rect ? this.rect() : none(); } } },
-              ResizeObserver: function () { this.observe = function () {}; this.unobserve = function () {}; },
+              ResizeObserver: function (f) { resizes.push(f); this.observe = function () {}; this.unobserve = function () {}; },
               MutationObserver: function (f) { mutations.push(f); this.observe = function () {}; },
               Event: function (type) { this.type = type; },
               addEventListener: function (type, f) { (listeners[type] = listeners[type] || []).push(f); },
@@ -639,7 +674,7 @@ public class BagFitTests
                 if (e.type === 'resize') gameShrink();
                 (listeners[e.type] || []).slice().forEach(function (f) { f(e); });
               },
-              requestAnimationFrame: function () { return 1; },
+              requestAnimationFrame: function (f) { frames.push(f); return 1; },
               getComputedStyle: function () { return { position: 'static', alignSelf: 'auto', justifySelf: 'auto', order: '0' }; },
               setTimeout: function () {}
             };
@@ -716,6 +751,10 @@ public class BagFitTests
             }
             function fromBottom(sel) { var b = boxOf(sel); return b.scrollHeight - b.clientHeight - b.scrollTop; }
             function hideStrip() { view.strip.style.display = 'none'; mutations.forEach(function (f) { f([]); }); }
+            function grew() {
+              resizes.forEach(function (f) { f([]); });
+              frames.splice(0).forEach(function (f) { f(); });
+            }
             function resize(w, h) { view.w = w; view.h = h; win.dispatchEvent(new win.Event('resize')); }
             """;
 

@@ -1377,8 +1377,43 @@
       fitRaf = win.requestAnimationFrame(() => {
         fitRaf = 0;
 
-        if (!sameSize(key(), lastKey)) fit();
+        const now = key();
+
+        if (sameSize(now, lastKey)) return;
+
+        if (onlyWider(now)) settleWidth(); else fit();
       });
+    }
+
+    // Whether only the panels changed width and the screen still fits the window at its full size. No box is cut in
+    // width and every height is the same, so the height cuts from the last fit are still right.
+    function onlyWider(now) {
+      if (!lastKey || cfg.lists || band || stripShown() || zoomed().length) return false;
+
+      if (!sameSize(heightsOf(now), heightsOf(lastKey))) return false;
+
+      if (shown.some(s => s.w || s.mw)) return false;
+
+      return rootSize().w <= win.innerWidth - (cfg.noZoom ? 2 * SIDE_EDGE : cfg.side || cfg.margin);
+    }
+
+    // A key without the widths of the screen and its panels. The grids' own widths stay in.
+    function heightsOf(k) { return k.replace(/([:/])[\d.]+x/g, '$1x'); }
+
+    function settleWidth() {
+      fitting = true;
+
+      try {
+        for (let i = 0; i < shown.length; i++) unhug(shown[i]);
+
+        hugGrids();
+        follow();
+        placeHints();
+        shown.forEach(refresh);
+        lastKey = key();
+      } finally {
+        fitting = false;
+      }
     }
 
     // What decides the caps and is cheap to read without layout: which grids there are, their inline size styles

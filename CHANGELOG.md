@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.2
+
+- Opening your bag, a trunk or a storage is smoother with ScrollBars on. Pack Rat often fitted the screen to the window twice, when once was enough.
+
 ## 0.6.1
 
 - Now in Spanish too. This is a machine translation. For Spanish you need Exiled's Toolkit 0.53.1 or later.

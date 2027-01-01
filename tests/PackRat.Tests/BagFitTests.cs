@@ -481,6 +481,29 @@ public class BagFitTests
     }
 
     /// <summary>
+    /// A panel that gets narrower than its bag is fitted again, so the bag sticks out of it instead of scrolling
+    /// sideways. Once the panel has its room back, the bag goes back to its own width.
+    /// </summary>
+    [Fact]
+    public void A_panel_that_gets_narrower_than_its_bag_is_fitted_again()
+    {
+        var page = new Fit(TallBrew);
+
+        page.Run("""
+            var wide = rootW, box = boxOf('#bagGrid'), less = 50, tall = function () { return slotSize(0).h; };
+            sized(box, function () { return px(box.style.minWidth) || 400 - less; }, tall, function () { return slotRect(0); });
+            sized(view.root, function () { return wide() - less; }, rootH, rootRect);
+            grew();
+            """);
+
+        Assert.Equal("400px", page.Text("box.style.minWidth"));
+
+        page.Run("less = 0; grew()");
+
+        Assert.Equal("", page.Text("box.style.minWidth"));
+    }
+
+    /// <summary>
     /// A CSS variable is handed down to everything inside the element it is set on. The ones set on a bag's side are
     /// declared not to be, or each write has the browser work out the style of every item in the bag again.
     /// </summary>

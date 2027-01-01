@@ -1394,6 +1394,9 @@
 
       if (shown.some(s => s.w || s.mw)) return false;
 
+      // A panel that got narrower than its grid. Only a full fit takes the sideways scrollbar off again.
+      if (shown.some(s => capped(s) && s.box.scrollWidth > s.box.clientWidth + 1)) return false;
+
       return rootSize().w <= win.innerWidth - (cfg.noZoom ? 2 * SIDE_EDGE : cfg.side || cfg.margin);
     }
 
